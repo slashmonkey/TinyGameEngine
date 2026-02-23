@@ -7,8 +7,15 @@ set(CMAKE_CXX_STANDARD 20)
 set(SOURCES
     main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/glad.c
+    src/Window.cpp
     src/Shader.cpp
     src/Camera.cpp
+    src/VAO.cpp
+    src/VBO.cpp
+    src/Mesh.cpp
+    src/Cube.cpp
+    src/Grid.cpp
+    src/Input.cpp
 )
 
 # ── GLFW (static library) ───────────────────────────────────────
