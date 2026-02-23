@@ -3,10 +3,43 @@ project(TinyGameEngine)
 
 set(CMAKE_CXX_STANDARD 20)
 
-include_directories("${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include")
-add_library(glfw SHARED IMPORTED
-        main.cpp)
-SET_TARGET_PROPERTIES(glfw PROPERTIES IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/lib/libglfw.3.dylib")
+# ── Source files ─────────────────────────────────────────────────
+set(SOURCES
+    main.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/glad.c
+    src/Shader.cpp
+    src/Camera.cpp
+)
 
-add_executable(TinyGameEngine main.cpp)
-target_link_libraries(TinyGameEngine glfw "-framework OpenGL")
+# ── GLFW (static library) ───────────────────────────────────────
+add_library(glfw STATIC IMPORTED)
+set_target_properties(glfw PROPERTIES
+    IMPORTED_LOCATION "${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/lib/libglfw3.a"
+)
+
+# ── Executable ───────────────────────────────────────────────────
+add_executable(TinyGameEngine ${SOURCES})
+
+target_include_directories(TinyGameEngine PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include"
+)
+
+# Silence macOS OpenGL deprecation warnings; prevent GLFW from including system GL
+target_compile_definitions(TinyGameEngine PRIVATE
+    GL_SILENCE_DEPRECATION
+    GLFW_INCLUDE_NONE
+)
+
+target_link_libraries(TinyGameEngine
+    glfw
+    "-framework OpenGL"
+    "-framework Cocoa"
+    "-framework IOKit"
+    "-framework CoreVideo"
+    "-framework CoreFoundation"
+)
+
+# ── Copy shaders to build directory ─────────────────────────────
+file(GLOB SHADER_FILES "${CMAKE_CURRENT_SOURCE_DIR}/shaders/*")
+file(COPY ${SHADER_FILES} DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/shaders")
