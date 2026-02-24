@@ -1,12 +1,17 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
+#include <functional>
 #include <glad/glad.h>
 #include <string>
 
+#include "Events.h"
+
 class Window {
 public:
-  Window(int width, int height, const std::string& title);
+  using EventCallbackFn = std::function<void(Event&)>;
+
+  Window(unsigned int width, unsigned int height, const std::string& title);
   ~Window();
 
   bool init();
@@ -17,11 +22,15 @@ public:
   GLFWwindow* getGLFWWindow() const { return m_window; }
   void getFramebufferSize(int& width, int& height) const;
 
-private:
-  static void framebufferSizeCallback(GLFWwindow* window, int width, int height);
+  inline void setEventCallback(const EventCallbackFn& callback) { m_Data.EventCallback = callback; }
 
+private:
   GLFWwindow* m_window;
-  int m_width;
-  int m_height;
-  std::string m_title;
+
+  struct WindowData {
+    std::string Title;
+    unsigned int Width, Height;
+    EventCallbackFn EventCallback;
+  };
+  WindowData m_Data;
 };

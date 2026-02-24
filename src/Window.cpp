@@ -1,8 +1,11 @@
 #include "Window.h"
 #include <iostream>
 
-Window::Window(int width, int height, const std::string& title)
-    : m_window(nullptr), m_width(width), m_height(height), m_title(title) {}
+Window::Window(unsigned int width, unsigned int height, const std::string& title) : m_window(nullptr) {
+  m_Data.Title = title;
+  m_Data.Width = width;
+  m_Data.Height = height;
+}
 
 Window::~Window() {
   if (m_window) {
@@ -24,7 +27,7 @@ bool Window::init() {
   glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-  m_window = glfwCreateWindow(m_width, m_height, m_title.c_str(), nullptr, nullptr);
+  m_window = glfwCreateWindow(m_Data.Width, m_Data.Height, m_Data.Title.c_str(), nullptr, nullptr);
   if (!m_window) {
     std::cerr << "Failed to create GLFW window\n";
     glfwTerminate();
@@ -32,7 +35,84 @@ bool Window::init() {
   }
 
   glfwMakeContextCurrent(m_window);
-  glfwSetFramebufferSizeCallback(m_window, framebufferSizeCallback);
+  glfwSetWindowUserPointer(m_window, &m_Data);
+
+  // Set GLFW callbacks
+  glfwSetWindowSizeCallback(m_window, [](GLFWwindow* window, int width, int height) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+    data.Width = width;
+    data.Height = height;
+    glViewport(0, 0, width, height);
+
+    WindowResizeEvent event(width, height);
+    if (data.EventCallback)
+      data.EventCallback(event);
+  });
+
+  glfwSetWindowCloseCallback(m_window, [](GLFWwindow* window) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+    WindowCloseEvent event;
+    if (data.EventCallback)
+      data.EventCallback(event);
+  });
+
+  glfwSetKeyCallback(m_window, [](GLFWwindow* window, int key, int scancode, int action, int mods) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+    if (!data.EventCallback)
+      return;
+
+    switch (action) {
+    case GLFW_PRESS: {
+      KeyPressedEvent event(key, 0);
+      data.EventCallback(event);
+      break;
+    }
+    case GLFW_RELEASE: {
+      KeyReleasedEvent event(key);
+      data.EventCallback(event);
+      break;
+    }
+    case GLFW_REPEAT: {
+      KeyPressedEvent event(key, 1);
+      data.EventCallback(event);
+      break;
+    }
+    }
+  });
+
+  glfwSetMouseButtonCallback(m_window, [](GLFWwindow* window, int button, int action, int mods) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+    if (!data.EventCallback)
+      return;
+
+    switch (action) {
+    case GLFW_PRESS: {
+      MouseButtonPressedEvent event(button);
+      data.EventCallback(event);
+      break;
+    }
+    case GLFW_RELEASE: {
+      MouseButtonReleasedEvent event(button);
+      data.EventCallback(event);
+      break;
+    }
+    }
+  });
+
+  glfwSetScrollCallback(m_window, [](GLFWwindow* window, double xOffset, double yOffset) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+    MouseScrolledEvent event((float)xOffset, (float)yOffset);
+    if (data.EventCallback)
+      data.EventCallback(event);
+  });
+
+  glfwSetCursorPosCallback(m_window, [](GLFWwindow* window, double xPos, double yPos) {
+    WindowData& data = *(WindowData*)glfwGetWindowUserPointer(window);
+    MouseMovedEvent event((float)xPos, (float)yPos);
+    if (data.EventCallback)
+      data.EventCallback(event);
+  });
+
   glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
   if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress))) {
@@ -61,5 +141,3 @@ void Window::getFramebufferSize(int& width, int& height) const {
     height = 0;
   }
 }
-
-void Window::framebufferSizeCallback(GLFWwindow*, int width, int height) { glViewport(0, 0, width, height); }

@@ -21,9 +21,9 @@ int main() {
   glEnable(GL_DEPTH_TEST);
 
   Camera camera(glm::vec3(0.0f, 1.5f, 5.0f));
-  Input input(camera, static_cast<float>(SCR_WIDTH),
-              static_cast<float>(SCR_HEIGHT));
-  input.registerCallbacks(window.getGLFWWindow());
+  Input input(camera, static_cast<float>(SCR_WIDTH), static_cast<float>(SCR_HEIGHT));
+
+  window.setEventCallback([&input](Event& e) { input.onEvent(e); });
 
   Shader shader("shaders/default.vert", "shaders/default.frag");
 
@@ -50,8 +50,7 @@ int main() {
     int width, height;
     window.getFramebufferSize(width, height);
     float aspect = static_cast<float>(width) / static_cast<float>(height);
-    glm::mat4 projection =
-        glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
+    glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
     shader.setMat4("projection", projection);
 
     glm::mat4 model = glm::mat4(1.0f);
@@ -61,8 +60,7 @@ int main() {
     model = glm::mat4(1.0f);
     model = glm::translate(model, glm::vec3(0.0f, 0.6f, 0.0f));
     model = glm::rotate(model, currentFrame, glm::vec3(0.0f, 1.0f, 0.0f));
-    model =
-        glm::rotate(model, currentFrame * 0.4f, glm::vec3(1.0f, 0.0f, 0.0f));
+    model = glm::rotate(model, currentFrame * 0.4f, glm::vec3(1.0f, 0.0f, 0.0f));
     shader.setMat4("model", model);
     cube.draw();
 

@@ -3,12 +3,13 @@
 #include <GLFW/glfw3.h>
 
 #include "Camera.h"
+#include "Events.h"
 
 class Input {
 public:
   Input(Camera& camera, float screenWidth, float screenHeight);
 
-  void registerCallbacks(GLFWwindow* window);
+  void onEvent(Event& e);
 
   void processKeyboard(GLFWwindow* window, float deltaTime);
 
@@ -19,9 +20,6 @@ private:
   float m_lastY;
   bool m_firstMouse;
 
-  static void onMouseMove(GLFWwindow* window, double xpos, double ypos);
-  static void onScroll(GLFWwindow* window, double xoffset, double yoffset);
-
-  void handleMouseMove(float xpos, float ypos);
-  void handleScroll(float yoffset);
+  bool onMouseMoved(MouseMovedEvent& e);
+  bool onMouseScrolled(MouseScrolledEvent& e);
 };

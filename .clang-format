@@ -1,4 +1,5 @@
 ﻿---
 PointerAlignment: Left
+AlwaysBreakTemplateDeclarations: Yes
 ColumnLimit: 130
 ...
