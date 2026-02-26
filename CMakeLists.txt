@@ -14,6 +14,8 @@ set(SOURCES
     src/VBO.cpp
     src/Mesh.cpp
     src/Cube.cpp
+    src/LitCube.cpp
+    src/Light.cpp
     src/Grid.cpp
     src/Input.cpp
 )

@@ -7,6 +7,8 @@
 #include "Cube.h"
 #include "Grid.h"
 #include "Input.h"
+#include "Light.h"
+#include "LitCube.h"
 #include "Shader.h"
 
 constexpr unsigned int SCR_WIDTH = 1280;
@@ -26,9 +28,23 @@ int main() {
   window.setEventCallback([&input](Event& e) { input.onEvent(e); });
 
   Shader shader("shaders/default.vert", "shaders/default.frag");
+  Shader litShader("shaders/lit.vert", "shaders/lit.frag");
 
   Cube cube;
+  LitCube litCube;
   Grid grid;
+
+  DirectionalLight dirLight(glm::vec3(-0.2f, -1.0f, -0.3f), // direction
+                            glm::vec3(0.05f, 0.05f, 0.05f), // ambient
+                            glm::vec3(0.4f, 0.4f, 0.4f),    // diffuse
+                            glm::vec3(0.5f, 0.5f, 0.5f)     // specular
+  );
+
+  PointLight pointLight(glm::vec3(1.2f, 1.0f, 2.0f),    // position
+                        glm::vec3(0.05f, 0.05f, 0.05f), // ambient
+                        glm::vec3(0.8f, 0.8f, 0.8f),    // diffuse
+                        glm::vec3(1.0f, 1.0f, 1.0f)     // specular
+  );
 
   float lastFrame = 0.0f;
 
@@ -57,12 +73,31 @@ int main() {
     shader.setMat4("model", model);
     grid.draw();
 
+    // unlit cube
     model = glm::mat4(1.0f);
-    model = glm::translate(model, glm::vec3(0.0f, 0.6f, 0.0f));
+    model = glm::translate(model, glm::vec3(-1.0f, 0.6f, 0.0f));
     model = glm::rotate(model, currentFrame, glm::vec3(0.0f, 1.0f, 0.0f));
     model = glm::rotate(model, currentFrame * 0.4f, glm::vec3(1.0f, 0.0f, 0.0f));
     shader.setMat4("model", model);
     cube.draw();
+
+    // lit cube
+    litShader.use();
+
+    dirLight.applyToShader(litShader, "dirLight");
+    pointLight.applyToShader(litShader, "pointLight");
+
+    litShader.setVec3("viewPos", camera.Position);
+
+    litShader.setMat4("view", view);
+    litShader.setMat4("projection", projection);
+
+    model = glm::mat4(1.0f);
+    model = glm::translate(model, glm::vec3(1.0f, 0.6f, 0.0f));
+    model = glm::rotate(model, currentFrame, glm::vec3(0.0f, 1.0f, 0.0f));
+    model = glm::rotate(model, currentFrame * 0.4f, glm::vec3(1.0f, 0.0f, 0.0f));
+    litShader.setMat4("model", model);
+    litCube.draw();
 
     window.swapBuffers();
     window.pollEvents();
