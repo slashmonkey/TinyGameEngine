@@ -1,4 +1,5 @@
 #include "Grid.h"
+#include <glm/gtc/matrix_transform.hpp>
 #include <vector>
 
 static Mesh buildGridMesh(int halfSize, float step, int& outVertCount) {
@@ -28,6 +29,13 @@ static Mesh buildGridMesh(int halfSize, float step, int& outVertCount) {
   return Mesh(data.data(), data.size() * sizeof(float), verts, layout);
 }
 
-Grid::Grid(int halfSize, float step) : mesh(buildGridMesh(halfSize, step, vertCount)) {}
+Grid::Grid(int halfSize, float step)
+    : mesh(buildGridMesh(halfSize, step, vertCount)), shader("shaders/default.vert", "shaders/default.frag") {}
 
-void Grid::draw() const { mesh.draw(GL_LINES); }
+void Grid::draw(const RenderContext& ctx) const {
+  shader.use();
+  shader.setMat4("model", modelMatrix());
+  shader.setMat4("view", ctx.view);
+  shader.setMat4("projection", ctx.projection);
+  mesh.draw(GL_LINES);
+}

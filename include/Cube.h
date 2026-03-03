@@ -1,12 +1,15 @@
 #pragma once
 
+#include "Drawable.h"
 #include "Mesh.h"
+#include "Shader.h"
 
-class Cube {
+class Cube : public Drawable {
 public:
   Cube();
-  void draw() const;
+  void draw(const RenderContext& ctx) const override;
 
 private:
   Mesh mesh;
+  Shader shader;
 };

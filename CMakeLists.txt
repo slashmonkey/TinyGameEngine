@@ -16,6 +16,8 @@ set(SOURCES
     src/Cube.cpp
     src/LitCube.cpp
     src/Light.cpp
+    src/Drawable.cpp
+    src/World.cpp
     src/Grid.cpp
     src/Input.cpp
 )
