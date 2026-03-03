@@ -56,6 +56,11 @@ static const std::vector<VertexAttrib> cubeLayout = {
 
 LitCube::LitCube() : mesh(cubeVerts, sizeof(cubeVerts), 36, cubeLayout), shader("shaders/lit.vert", "shaders/lit.frag") {}
 
+void LitCube::update(float dt) {
+  rotation.y += dt;
+  rotation.x += dt * 0.4f;
+}
+
 void LitCube::draw(const RenderContext& ctx) const {
   shader.use();
   shader.setMat4("model", modelMatrix());

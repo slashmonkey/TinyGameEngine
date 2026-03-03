@@ -21,6 +21,7 @@ public:
   glm::vec3 scale{1.0f};
 
   virtual ~Drawable() = default;
+  virtual void update(float dt) {}
   virtual void draw(const RenderContext& ctx) const = 0;
 
   // Compute model matrix from position / rotation / scale.

@@ -7,6 +7,7 @@
 class LitCube : public Drawable {
 public:
   LitCube();
+  void update(float dt) override;
   void draw(const RenderContext& ctx) const override;
 
 private:

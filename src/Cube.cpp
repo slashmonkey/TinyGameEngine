@@ -54,6 +54,11 @@ static const std::vector<VertexAttrib> cubeLayout = {
 
 Cube::Cube() : mesh(cubeVerts, sizeof(cubeVerts), 36, cubeLayout), shader("shaders/default.vert", "shaders/default.frag") {}
 
+void Cube::update(float dt) {
+  rotation.y += dt;
+  rotation.x += dt * 0.4f;
+}
+
 void Cube::draw(const RenderContext& ctx) const {
   shader.use();
   shader.setMat4("model", modelMatrix());

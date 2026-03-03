@@ -7,6 +7,7 @@
 class Cube : public Drawable {
 public:
   Cube();
+  void update(float dt) override;
   void draw(const RenderContext& ctx) const override;
 
 private:
