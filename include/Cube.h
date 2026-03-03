@@ -3,6 +3,7 @@
 #include "Drawable.h"
 #include "Mesh.h"
 #include "Shader.h"
+#include <memory>
 
 class Cube : public Drawable {
 public:
@@ -11,6 +12,6 @@ public:
   void draw(const RenderContext& ctx) const override;
 
 private:
-  Mesh mesh;
-  Shader shader;
+  std::shared_ptr<Mesh> mesh;
+  std::shared_ptr<Shader> shader;
 };

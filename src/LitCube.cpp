@@ -1,5 +1,6 @@
 #include "LitCube.h"
 #include "Light.h"
+#include "ResourceManager.h"
 #include <glm/gtc/matrix_transform.hpp>
 
 // clang-format off
@@ -54,7 +55,11 @@ static const std::vector<VertexAttrib> cubeLayout = {
     {2, 3, GL_FLOAT, 9 * sizeof(float), (void*)(6 * sizeof(float))},
 };
 
-LitCube::LitCube() : mesh(cubeVerts, sizeof(cubeVerts), 36, cubeLayout), shader("shaders/lit.vert", "shaders/lit.frag") {}
+LitCube::LitCube() {
+  ResourceManager& rm = ResourceManager::getInstance();
+  shader = rm.loadShader("lit", "shaders/lit.vert", "shaders/lit.frag");
+  mesh = rm.loadMesh("lit_cube", cubeVerts, sizeof(cubeVerts), 36, cubeLayout);
+}
 
 void LitCube::update(float dt) {
   rotation.y += dt;
@@ -62,23 +67,23 @@ void LitCube::update(float dt) {
 }
 
 void LitCube::draw(const RenderContext& ctx) const {
-  shader.use();
-  shader.setMat4("model", modelMatrix());
-  shader.setMat4("view", ctx.view);
-  shader.setMat4("projection", ctx.projection);
-  shader.setVec3("viewPos", ctx.viewPos);
+  shader->use();
+  shader->setMat4("model", modelMatrix());
+  shader->setMat4("view", ctx.view);
+  shader->setMat4("projection", ctx.projection);
+  shader->setVec3("viewPos", ctx.viewPos);
 
   // Apply lights by type using their own applyToShader methods.
   int dirIdx = 0, pointIdx = 0;
   for (const auto& light : ctx.lights) {
     if (auto* d = dynamic_cast<DirectionalLight*>(light.get())) {
-      d->applyToShader(shader, "dirLight");
+      d->applyToShader(*shader, "dirLight");
       (void)dirIdx++;
     } else if (auto* p = dynamic_cast<PointLight*>(light.get())) {
-      p->applyToShader(shader, "pointLight");
+      p->applyToShader(*shader, "pointLight");
       (void)pointIdx++;
     }
   }
 
-  mesh.draw(GL_TRIANGLES);
+  mesh->draw(GL_TRIANGLES);
 }

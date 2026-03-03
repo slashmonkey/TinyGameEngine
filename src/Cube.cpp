@@ -1,4 +1,5 @@
 #include "Cube.h"
+#include "ResourceManager.h"
 #include <glm/gtc/matrix_transform.hpp>
 
 // clang-format off
@@ -52,7 +53,11 @@ static const std::vector<VertexAttrib> cubeLayout = {
     {1, 3, GL_FLOAT, 6 * sizeof(float), (void*)(3 * sizeof(float))},
 };
 
-Cube::Cube() : mesh(cubeVerts, sizeof(cubeVerts), 36, cubeLayout), shader("shaders/default.vert", "shaders/default.frag") {}
+Cube::Cube() {
+  ResourceManager& rm = ResourceManager::getInstance();
+  shader = rm.loadShader("default", "shaders/default.vert", "shaders/default.frag");
+  mesh = rm.loadMesh("cube", cubeVerts, sizeof(cubeVerts), 36, cubeLayout);
+}
 
 void Cube::update(float dt) {
   rotation.y += dt;
@@ -60,9 +65,9 @@ void Cube::update(float dt) {
 }
 
 void Cube::draw(const RenderContext& ctx) const {
-  shader.use();
-  shader.setMat4("model", modelMatrix());
-  shader.setMat4("view", ctx.view);
-  shader.setMat4("projection", ctx.projection);
-  mesh.draw(GL_TRIANGLES);
+  shader->use();
+  shader->setMat4("model", modelMatrix());
+  shader->setMat4("view", ctx.view);
+  shader->setMat4("projection", ctx.projection);
+  mesh->draw(GL_TRIANGLES);
 }

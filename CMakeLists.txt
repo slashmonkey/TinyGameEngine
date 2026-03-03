@@ -18,6 +18,7 @@ set(SOURCES
     src/Light.cpp
     src/Drawable.cpp
     src/World.cpp
+    src/ResourceManager.cpp
     src/Grid.cpp
     src/Input.cpp
 )

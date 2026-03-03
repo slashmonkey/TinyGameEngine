@@ -1,10 +1,17 @@
 #include "Grid.h"
+#include "ResourceManager.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <vector>
 
-static Mesh buildGridMesh(int halfSize, float step, int& outVertCount) {
+// Helper struct to hold data needed for Mesh creation
+struct MeshData {
+  std::vector<float> data;
+  GLsizei vertexCount;
+  std::vector<VertexAttrib> layout;
+};
+
+static MeshData buildGridMeshData(int halfSize, float step) {
   const int verts = (halfSize * 2 + 1) * 2 * 2;
-  outVertCount = verts;
 
   std::vector<float> data;
   data.reserve(verts * 6);
@@ -26,16 +33,26 @@ static Mesh buildGridMesh(int halfSize, float step, int& outVertCount) {
       {1, 3, GL_FLOAT, 6 * sizeof(float), (void*)(3 * sizeof(float))},
   };
 
-  return Mesh(data.data(), data.size() * sizeof(float), verts, layout);
+  return {data, verts, layout};
 }
 
-Grid::Grid(int halfSize, float step)
-    : mesh(buildGridMesh(halfSize, step, vertCount)), shader("shaders/default.vert", "shaders/default.frag") {}
+Grid::Grid(int halfSize, float step) {
+  ResourceManager& rm = ResourceManager::getInstance();
+  shader = rm.loadShader("default", "shaders/default.vert", "shaders/default.frag");
+
+  std::string meshName = "grid_" + std::to_string(halfSize) + "_" + std::to_string(static_cast<int>(step * 100));
+  mesh = rm.getMesh(meshName);
+
+  if (!mesh) {
+    MeshData md = buildGridMeshData(halfSize, step);
+    mesh = rm.loadMesh(meshName, md.data.data(), md.data.size() * sizeof(float), md.vertexCount, md.layout);
+  }
+}
 
 void Grid::draw(const RenderContext& ctx) const {
-  shader.use();
-  shader.setMat4("model", modelMatrix());
-  shader.setMat4("view", ctx.view);
-  shader.setMat4("projection", ctx.projection);
-  mesh.draw(GL_LINES);
+  shader->use();
+  shader->setMat4("model", modelMatrix());
+  shader->setMat4("view", ctx.view);
+  shader->setMat4("projection", ctx.projection);
+  mesh->draw(GL_LINES);
 }
