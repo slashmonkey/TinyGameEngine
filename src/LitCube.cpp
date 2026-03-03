@@ -59,6 +59,10 @@ LitCube::LitCube() {
   ResourceManager& rm = ResourceManager::getInstance();
   shader = rm.loadShader("lit", "shaders/lit.vert", "shaders/lit.frag");
   mesh = rm.loadMesh("lit_cube", cubeVerts, sizeof(cubeVerts), 36, cubeLayout);
+
+  // Default material (Emerald-ish)
+  material = std::make_shared<Material>(glm::vec3(0.0215f, 0.1745f, 0.0215f), glm::vec3(0.07568f, 0.61424f, 0.07568f),
+                                        glm::vec3(0.633f, 0.727811f, 0.633f), 32.0f);
 }
 
 void LitCube::update(float dt) {
@@ -72,6 +76,10 @@ void LitCube::draw(const RenderContext& ctx) const {
   shader->setMat4("view", ctx.view);
   shader->setMat4("projection", ctx.projection);
   shader->setVec3("viewPos", ctx.viewPos);
+
+  if (material) {
+    material->applyToShader(*shader, "material");
+  }
 
   // Apply lights by type using their own applyToShader methods.
   int dirIdx = 0, pointIdx = 0;

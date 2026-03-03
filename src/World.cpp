@@ -31,13 +31,24 @@ void World::removeLight(const std::shared_ptr<Light>& light) {
 void World::loadDemoScene() {
   addObject(std::make_shared<Grid>());
 
+  // 1. Unlit cube (left)
   auto unlitCube = std::make_shared<Cube>();
-  unlitCube->position = glm::vec3(-1.0f, 0.6f, 0.0f);
+  unlitCube->position = glm::vec3(-2.0f, 0.6f, 0.0f);
   addObject(unlitCube);
 
-  auto litCube = std::make_shared<LitCube>();
-  litCube->position = glm::vec3(1.0f, 0.6f, 0.0f);
-  addObject(litCube);
+  // 2. Gold lit cube (center)
+  auto goldCube = std::make_shared<LitCube>();
+  goldCube->position = glm::vec3(0.0f, 0.6f, 0.0f);
+  goldCube->setMaterial(std::make_shared<Material>(glm::vec3(0.24725f, 0.1995f, 0.0745f), glm::vec3(0.75164f, 0.60648f, 0.22648f),
+                                                   glm::vec3(0.628281f, 0.555802f, 0.366065f), 51.2f));
+  addObject(goldCube);
+
+  // 3. Chrome lit cube (right)
+  auto chromeCube = std::make_shared<LitCube>();
+  chromeCube->position = glm::vec3(2.0f, 0.6f, 0.0f);
+  chromeCube->setMaterial(std::make_shared<Material>(glm::vec3(0.25f, 0.25f, 0.25f), glm::vec3(0.4f, 0.4f, 0.4f),
+                                                     glm::vec3(0.774597f, 0.774597f, 0.774597f), 76.8f));
+  addObject(chromeCube);
 
   addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.2f, -1.0f, -0.3f), // direction
                                               glm::vec3(0.05f, 0.05f, 0.05f), // ambient
