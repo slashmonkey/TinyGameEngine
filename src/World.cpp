@@ -8,6 +8,7 @@
 #include "Grid.h"
 #include "Light.h"
 #include "LitCube.h"
+#include "ModelInstance.h"
 
 World::World(Window& window) : window(window), camera(glm::vec3(0.0f, 1.5f, 5.0f)), input(camera, 1280.0f, 720.0f) {
   // Wire up window events to input handler
@@ -61,6 +62,13 @@ void World::loadDemoScene() {
                                         glm::vec3(0.8f, 0.8f, 0.8f),    // diffuse
                                         glm::vec3(1.0f, 1.0f, 1.0f)     // specular
                                         ));
+
+  // ── Mannequin (FBX with texture) ────────────────────────────────
+  auto mannequin =
+      std::make_shared<ModelInstance>("assets/KayKit_Character_Animations/Mannequin Character/characters/Mannequin_Medium.fbx");
+  mannequin->position = glm::vec3(4.0f, 0.0f, 0.0f); // right of the cubes
+  mannequin->scale = glm::vec3(1.0f);                // FBX is already in metres
+  addObject(mannequin);
 }
 
 // ── Per-frame update (input, animation logic) ────────────────────

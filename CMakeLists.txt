@@ -2,6 +2,24 @@ cmake_minimum_required(VERSION 3.29)
 project(TinyGameEngine)
 
 set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+include(FetchContent)
+
+# ── Assimp (FetchContent) ────────────────────────────────────────
+set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "")
+set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "")
+set(ASSIMP_INSTALL OFF CACHE BOOL "")
+set(ASSIMP_BUILD_ZLIB OFF CACHE BOOL "")
+set(ASSIMP_BUILD_DRACO OFF CACHE BOOL "")
+set(ASSIMP_BUILD_SAMPLES OFF CACHE BOOL "")
+
+FetchContent_Declare(
+    assimp
+    GIT_REPOSITORY https://github.com/assimp/assimp.git
+    GIT_TAG v5.4.3
+)
+FetchContent_MakeAvailable(assimp)
 
 # ── Source files ─────────────────────────────────────────────────
 set(SOURCES
@@ -21,6 +39,10 @@ set(SOURCES
     src/ResourceManager.cpp
     src/Grid.cpp
     src/Input.cpp
+    src/EBO.cpp
+    src/Texture.cpp
+    src/Model.cpp
+    src/ModelInstance.cpp
 )
 
 # ── GLFW (static library) ───────────────────────────────────────
@@ -45,6 +67,7 @@ target_compile_definitions(TinyGameEngine PRIVATE
 
 target_link_libraries(TinyGameEngine
     glfw
+    assimp::assimp
     "-framework OpenGL"
     "-framework Cocoa"
     "-framework IOKit"
@@ -52,6 +75,9 @@ target_link_libraries(TinyGameEngine
     "-framework CoreFoundation"
 )
 
-# ── Copy shaders to build directory ─────────────────────────────
-file(GLOB SHADER_FILES "${CMAKE_CURRENT_SOURCE_DIR}/shaders/*")
-file(COPY ${SHADER_FILES} DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/shaders")
+# ── Copy shaders to build directory (post-build so new files are picked up) ──
+add_custom_command(TARGET TinyGameEngine POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/shaders"
+        "$<TARGET_FILE_DIR:TinyGameEngine>/shaders"
+)
