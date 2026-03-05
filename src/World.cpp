@@ -30,6 +30,12 @@ void World::removeLight(const std::shared_ptr<Light>& light) {
 }
 
 void World::loadDemoScene() {
+  // ── Floor (placed below the grid at y=0) ─────────────────────────
+  auto floor = std::make_shared<ModelInstance>("assets/floor/floor.obj");
+  floor->position = glm::vec3(0.0f, 1.0f, 0.0f); // top surface of quad at y=0
+  floor->scale = glm::vec3(10.0f, 1.0f, 10.0f);  // 20x20 world units
+  addObject(floor);
+
   addObject(std::make_shared<Grid>());
 
   // 1. Unlit cube (left)
@@ -79,19 +85,59 @@ void World::update(float dt) {
   }
 }
 
+// ── Light-space matrix for shadow mapping ────────────────────────
+// Builds an orthographic frustum that covers the playable scene volume
+// by "looking from" the first directional light's position.
+glm::mat4 World::computeLightSpaceMatrix() const {
+  // Find the first directional light
+  glm::vec3 lightDir(-0.2f, -1.0f, -0.3f); // fallback
+  for (const auto& l : lights) {
+    if (auto* d = dynamic_cast<DirectionalLight*>(l.get())) {
+      lightDir = d->direction;
+      break;
+    }
+  }
+
+  // Place the "light camera" far enough above the scene centre
+  glm::vec3 sceneCenter(0.0f, 0.0f, 0.0f);
+  glm::vec3 lightPos = sceneCenter - glm::normalize(lightDir) * 20.0f;
+
+  glm::mat4 lightView = glm::lookAt(lightPos, sceneCenter, glm::vec3(0.0f, 1.0f, 0.0f));
+
+  // Ortho frustum sized to cover the demo scene comfortably
+  float halfW = 14.0f, halfH = 14.0f;
+  glm::mat4 lightProj = glm::ortho(-halfW, halfW, -halfH, halfH, 1.0f, 60.0f);
+
+  return lightProj * lightView;
+}
+
 // ── Render ───────────────────────────────────────────────────────
 void World::render() {
+  // ── Pass 1: Shadow map ────────────────────────────────────────
+  glm::mat4 lsm = computeLightSpaceMatrix();
+
+  shadowMap.beginDepthPass(lsm);
+  for (const auto& obj : objects) {
+    obj->drawDepth(shadowMap.depthShader());
+  }
+  shadowMap.endDepthPass();
+
+  // ── Pass 2: Scene rendering ───────────────────────────────────
+  int width, height;
+  window.getFramebufferSize(width, height);
+  glViewport(0, 0, width, height);
+
   glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  glm::mat4 view = camera.getViewMatrix();
+  // Bind shadow depth texture to the reserved unit
+  shadowMap.bindToUnit();
 
-  int width, height;
-  window.getFramebufferSize(width, height);
+  glm::mat4 view = camera.getViewMatrix();
   float aspect = static_cast<float>(width) / static_cast<float>(height);
   glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
 
-  RenderContext ctx{view, projection, camera.Position, lights};
+  RenderContext ctx{view, projection, camera.Position, lights, lsm, ShadowMap::TEXTURE_UNIT};
   for (const auto& obj : objects) {
     obj->draw(ctx);
   }

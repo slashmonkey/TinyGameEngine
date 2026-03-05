@@ -25,11 +25,9 @@ static std::string resolveTexturePath(const std::string& rawPath, const std::str
     if (std::filesystem::exists(c))
       return c;
 
-  // Nothing found – return original so caller can surface a useful error
   return rawPath;
 }
 
-// ── Static GPU texture cache (avoids re-uploading shared textures) ─
 static std::unordered_map<std::string, unsigned int> s_texCache;
 
 static unsigned int cachedLoad(const std::string& path) {
@@ -41,7 +39,6 @@ static unsigned int cachedLoad(const std::string& path) {
   return id;
 }
 
-// ── Model ─────────────────────────────────────────────────────────
 Model::Model(const std::string& path) { loadModel(path); }
 
 void Model::draw(const Shader& shader) const {
@@ -51,6 +48,11 @@ void Model::draw(const Shader& shader) const {
   }
   for (const auto& mesh : meshes)
     mesh.draw(shader);
+}
+
+void Model::drawDepth(const Shader& depthShader) const {
+  for (const auto& mesh : meshes)
+    mesh.draw(GL_TRIANGLES);
 }
 
 void Model::loadModel(const std::string& path) {

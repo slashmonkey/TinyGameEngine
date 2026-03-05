@@ -77,6 +77,10 @@ void LitCube::draw(const RenderContext& ctx) const {
   shader->setMat4("projection", ctx.projection);
   shader->setVec3("viewPos", ctx.viewPos);
 
+  // Shadow map
+  shader->setMat4("lightSpaceMatrix", ctx.lightSpaceMatrix);
+  shader->setInt("shadowMap", ctx.shadowMapUnit);
+
   if (material) {
     material->applyToShader(*shader, "material");
   }
@@ -93,5 +97,10 @@ void LitCube::draw(const RenderContext& ctx) const {
     }
   }
 
+  mesh->draw(GL_TRIANGLES);
+}
+
+void LitCube::drawDepth(const Shader& depthShader) const {
+  depthShader.setMat4("model", modelMatrix());
   mesh->draw(GL_TRIANGLES);
 }

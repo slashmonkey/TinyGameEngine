@@ -1,3 +1,5 @@
+#pragma once
+
 #include "Drawable.h"
 #include "Material.h"
 #include "Mesh.h"
@@ -9,6 +11,7 @@ public:
   LitCube();
   void update(float dt) override;
   void draw(const RenderContext& ctx) const override;
+  void drawDepth(const Shader& depthShader) const override;
 
   void setMaterial(const std::shared_ptr<Material>& mat) { material = mat; }
 

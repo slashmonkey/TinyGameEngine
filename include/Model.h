@@ -7,13 +7,14 @@
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 class Model {
 public:
   explicit Model(const std::string& path);
   void draw(const Shader& shader) const;
+  // Draw all meshes using an already-bound depth shader (shadow pass).
+  void drawDepth(const Shader& depthShader) const;
 
 private:
   std::vector<Mesh> meshes;

@@ -1,5 +1,4 @@
 #include "ResourceManager.h"
-#include <iostream>
 
 ResourceManager& ResourceManager::getInstance() {
   static ResourceManager instance;

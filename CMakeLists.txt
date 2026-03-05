@@ -43,6 +43,7 @@ set(SOURCES
     src/Texture.cpp
     src/Model.cpp
     src/ModelInstance.cpp
+    src/ShadowMap.cpp
 )
 
 # ── GLFW (static library) ───────────────────────────────────────

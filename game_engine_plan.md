@@ -1,0 +1,57 @@
+# Modern Game Engine Implementation Plan
+
+This document outlines a cumulative plan for building a modern, feature-rich game engine, tracking the progress of TinyGameEngine.
+
+## 1. Core Architecture & Foundations
+- [x] **Basic Scene Management:** Introduced a `World` class that encapsulates the camera, input handling, and the collection of renderable objects.
+- [x] **Resource Management:** Implemented a `ResourceManager` (Singleton) to cache and share `Shader` and `Mesh` resources, preventing redundant GPU uploads and compilations.
+- [ ] **Entity Component System (ECS):** Replace traditional object-oriented hierarchies with an ECS (like EnTT or flecs) to improve cache locality.
+- [ ] **Custom Memory Allocators:** Implement Pool/Arena allocators to minimize heap fragmentation.
+
+## 2. Rendering System & Graphics
+- [x] **Shader Encapsulation:** Shaders are now managed within `Drawable` objects rather than global instances.
+- [x] **Basic Lighting:** Implemented Point and Directional light logic using a polymorphic `Light` system.
+- [x] **Material System:** Decoupled surface properties (colors, shininess) from geometry using a dedicated `Material` class.
+- [x] **Texture Support:** Load and manage 2D textures (Diffuse, Specular, Normal maps), integrated with model loading.
+- [ ] **Physically Based Rendering (PBR):** Implement a metallic-roughness pipeline with HDR and Tone Mapping.
+- [x] **Basic Shadows:** Directional-light shadow mapping with a 2048×2048 depth FBO, two-pass render (depth + scene), and 3×3 PCF for smooth edges. Applied to `LitCube` and `ModelInstance`.
+- [ ] **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.
+
+## 3. Asset & Resource Management
+- [x] **Synchronous Resource Caching:** `ResourceManager` prevents duplicate loading of the same files.
+- [x] **Model Loading (OBJ/glTF/FBX):** Use Assimp to import complex 3D models, complete with textures and node hierarchies.
+- [ ] **Asynchronous Loading:** Load heavy assets (textures/models) on background threads.
+- [ ] **Hot Reloading:** Support real-time reloading for shaders and configuration files.
+
+## 4. Physics & Collision
+- [ ] **Collision Detection:** Implement basic AABB/Sphere collision checks.
+- [ ] **Rigid Body Dynamics:** Integrate a physics engine like Jolt or PhysX.
+- [ ] **Raycasting:** Support geometry queries for gameplay interactions.
+
+## 5. Animation System
+- [ ] **Skeletal Animation:** Support parsing and rendering animations with bone hierarchies and dual-quaternion skinning.
+- [ ] **Animation Graphs/State Machines:** Blend trees, 1D/2D blending, and transition states.
+- [ ] **Inverse Kinematics (IK):** Real-time procedural IK adjustments for feet placement and procedural interaction.
+
+## 6. Scripting & Gameplay
+- [x] **Object Update Logic:** Added `update(float dt)` to the `Drawable` interface, allowing objects (like spinning cubes) to handle their own behavior.
+- [ ] **Event System:** Implement a decoupled messaging system for engine/game communication.
+- [ ] **Scripting Integration:** Bind Lua or Python for high-level gameplay logic.
+
+## 7. Development Tools & Editor
+- [ ] **Dear ImGui Integration:** Add an in-game HUD for debugging and property inspection.
+- [ ] **Scene Outliner:** A UI to view and modify the `World` hierarchy at runtime.
+- [ ] **Gizmos:** Visual handles for moving/rotating objects in the viewport.
+
+## 8. Platform & Build System
+- [x] **Modular CMake:** Sources are organized into `src/` and `include/` with a clean build pass.
+- [ ] **Cross-Platform Validation:** Ensure seamless builds on Windows/Linux alongside macOS.
+
+---
+
+### Next Steps for TinyGameEngine:
+
+1. **ImGui HUD:** Integrate Dear ImGui to show a real-time FPS counter and allow tweaking light positions and material parameters with sliders.
+2. **ECS Transition:** Start moving toward an Entity Component System for better scaling as the scene grows.
+3. **Physically Based Rendering (PBR):** Upgrade material systems to a metallic-roughness pipeline.
+4. **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.

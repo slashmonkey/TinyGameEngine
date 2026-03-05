@@ -8,6 +8,7 @@
 #include "Drawable.h"
 #include "Input.h"
 #include "Light.h"
+#include "ShadowMap.h"
 #include "Window.h"
 
 class World {
@@ -35,7 +36,10 @@ private:
   Window& window;
   Camera camera;
   Input input;
+  ShadowMap shadowMap;
 
   std::vector<std::shared_ptr<Drawable>> objects;
   std::vector<std::shared_ptr<Light>> lights;
+
+  glm::mat4 computeLightSpaceMatrix() const;
 };

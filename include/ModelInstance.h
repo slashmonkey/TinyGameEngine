@@ -12,6 +12,7 @@ public:
 
   void update(float dt) override {}
   void draw(const RenderContext& ctx) const override;
+  void drawDepth(const Shader& depthShader) const override;
 
 private:
   std::unique_ptr<Model> model;

@@ -1,6 +1,5 @@
 #include "ModelInstance.h"
 #include "Light.h"
-#include "Material.h"
 #include "ResourceManager.h"
 #include <glm/gtc/matrix_transform.hpp>
 
@@ -24,6 +23,10 @@ void ModelInstance::draw(const RenderContext& ctx) const {
   shader->setVec3("material.specular", 0.5f, 0.5f, 0.5f);
   shader->setFloat("material.shininess", 32.0f);
 
+  // Shadow map – use unit 8 so it never collides with mesh textures (0-7)
+  shader->setMat4("lightSpaceMatrix", ctx.lightSpaceMatrix);
+  shader->setInt("shadowMap", ctx.shadowMapUnit);
+
   // Lights
   for (const auto& light : ctx.lights) {
     if (auto* d = dynamic_cast<DirectionalLight*>(light.get()))
@@ -33,4 +36,9 @@ void ModelInstance::draw(const RenderContext& ctx) const {
   }
 
   model->draw(*shader);
+}
+
+void ModelInstance::drawDepth(const Shader& depthShader) const {
+  depthShader.setMat4("model", modelMatrix());
+  model->drawDepth(depthShader);
 }
