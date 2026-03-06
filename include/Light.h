@@ -1,39 +1,48 @@
 #pragma once
 
-#include "Shader.h"
 #include <glm/glm.hpp>
 #include <string>
 
-class Light {
-public:
-  glm::vec3 ambient;
-  glm::vec3 diffuse;
-  glm::vec3 specular;
+#include "Shader.h"
 
-  Light(glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular);
-  virtual ~Light() = default;
+class Light
+{
+  public:
+    glm::vec3 ambient;
+    glm::vec3 diffuse;
+    glm::vec3 specular;
 
-  virtual void applyToShader(const Shader& shader, const std::string& uniformName) const = 0;
+    Light(glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular);
+    virtual ~Light() = default;
+
+    virtual void applyToShader(const Shader& shader, const std::string& uniformName) const = 0;
 };
 
-class DirectionalLight : public Light {
-public:
-  glm::vec3 direction;
+class DirectionalLight : public Light
+{
+  public:
+    glm::vec3 direction;
 
-  DirectionalLight(glm::vec3 direction, glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular);
+    DirectionalLight(glm::vec3 direction, glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular);
 
-  void applyToShader(const Shader& shader, const std::string& uniformName) const override;
+    void applyToShader(const Shader& shader, const std::string& uniformName) const override;
 };
 
-class PointLight : public Light {
-public:
-  glm::vec3 position;
-  float constant;
-  float linear;
-  float quadratic;
+class PointLight : public Light
+{
+  public:
+    glm::vec3 position;
+    float constant;
+    float linear;
+    float quadratic;
 
-  PointLight(glm::vec3 position, glm::vec3 ambient, glm::vec3 diffuse, glm::vec3 specular, float constant = 1.0f,
-             float linear = 0.09f, float quadratic = 0.032f);
+    PointLight(glm::vec3 position,
+               glm::vec3 ambient,
+               glm::vec3 diffuse,
+               glm::vec3 specular,
+               float constant = 1.0f,
+               float linear = 0.09f,
+               float quadratic = 0.032f);
 
-  void applyToShader(const Shader& shader, const std::string& uniformName) const override;
+    void applyToShader(const Shader& shader, const std::string& uniformName) const override;
 };

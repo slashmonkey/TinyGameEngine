@@ -10,13 +10,14 @@ out vec4 FragColor;
 
 // Samplers – set by Mesh::draw(const Shader&)
 uniform sampler2D texture_diffuse1;
-uniform bool      hasTexture;
+uniform bool hasTexture;
 uniform sampler2D shadowMap;
 
 // Lighting
 uniform vec3 viewPos;
 
-struct DirLight {
+struct DirLight
+{
     vec3 direction;
     vec3 ambient;
     vec3 diffuse;
@@ -24,29 +25,32 @@ struct DirLight {
 };
 uniform DirLight dirLight;
 
-struct PointLight {
-    vec3  position;
+struct PointLight
+{
+    vec3 position;
     float constant;
     float linear;
     float quadratic;
-    vec3  ambient;
-    vec3  diffuse;
-    vec3  specular;
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
 };
 #define MAX_POINT_LIGHTS 8
 uniform PointLight pointLights[MAX_POINT_LIGHTS];
 uniform int numPointLights;
 
-struct Material {
-    vec3  ambient;
-    vec3  diffuse;
-    vec3  specular;
+struct Material
+{
+    vec3 ambient;
+    vec3 diffuse;
+    vec3 specular;
     float shininess;
 };
 uniform Material material;
 
 // ── PCF Shadow ────────────────────────────────────────────────────
-float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir) {
+float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir)
+{
     vec3 projCoords = fragPosLS.xyz / fragPosLS.w;
     projCoords = projCoords * 0.5 + 0.5;
 
@@ -58,8 +62,10 @@ float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir) {
 
     float shadow = 0.0;
     vec2 texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
-    for (int x = -1; x <= 1; ++x) {
-        for (int y = -1; y <= 1; ++y) {
+    for (int x = -1; x <= 1; ++x)
+    {
+        for (int y = -1; y <= 1; ++y)
+        {
             float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x, y) * texelSize).r;
             shadow += (currentDepth - bias > pcfDepth) ? 1.0 : 0.0;
         }
@@ -68,45 +74,46 @@ float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir) {
 }
 
 // ── Lighting ────────────────────────────────────────────────────
-vec3 CalcDirLight(DirLight light, vec3 norm, vec3 viewDir, vec3 albedo, float shadow) {
-    vec3 lightDir   = normalize(-light.direction);
-    float diff      = max(dot(norm, lightDir), 0.0);
+vec3 CalcDirLight(DirLight light, vec3 norm, vec3 viewDir, vec3 albedo, float shadow)
+{
+    vec3 lightDir = normalize(-light.direction);
+    float diff = max(dot(norm, lightDir), 0.0);
     vec3 reflectDir = reflect(-lightDir, norm);
-    float spec      = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
 
-    vec3 ambient  = light.ambient  * material.ambient  * albedo;
-    vec3 diffuse  = light.diffuse  * diff * material.diffuse  * albedo;
+    vec3 ambient = light.ambient * material.ambient * albedo;
+    vec3 diffuse = light.diffuse * diff * material.diffuse * albedo;
     vec3 specular = light.specular * spec * material.specular;
     return ambient + (1.0 - shadow) * (diffuse + specular);
 }
 
-vec3 CalcPointLight(PointLight light, vec3 norm, vec3 fragPos, vec3 viewDir, vec3 albedo) {
-    vec3 lightDir   = normalize(light.position - fragPos);
-    float diff      = max(dot(norm, lightDir), 0.0);
+vec3 CalcPointLight(PointLight light, vec3 norm, vec3 fragPos, vec3 viewDir, vec3 albedo)
+{
+    vec3 lightDir = normalize(light.position - fragPos);
+    float diff = max(dot(norm, lightDir), 0.0);
     vec3 reflectDir = reflect(-lightDir, norm);
-    float spec      = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
-    float dist      = length(light.position - fragPos);
-    float atten     = 1.0 / (light.constant + light.linear * dist + light.quadratic * dist * dist);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    float dist = length(light.position - fragPos);
+    float atten = 1.0 / (light.constant + light.linear * dist + light.quadratic * dist * dist);
 
-    vec3 ambient  = light.ambient  * material.ambient  * albedo * atten;
-    vec3 diffuse  = light.diffuse  * diff * material.diffuse  * albedo * atten;
+    vec3 ambient = light.ambient * material.ambient * albedo * atten;
+    vec3 diffuse = light.diffuse * diff * material.diffuse * albedo * atten;
     vec3 specular = light.specular * spec * material.specular * atten;
     return ambient + diffuse + specular;
 }
 
-void main() {
+void main()
+{
     // Choose base colour from texture or vertex colour
-    vec3 albedo = hasTexture
-                  ? texture(texture_diffuse1, TexCoords).rgb
-                  : VertexColor;
+    vec3 albedo = hasTexture ? texture(texture_diffuse1, TexCoords).rgb : VertexColor;
 
-    vec3 norm    = normalize(Normal);
+    vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(viewPos - FragPos);
     vec3 lightDir = normalize(-dirLight.direction);
 
     float shadow = ShadowCalculation(FragPosLightSpace, norm, lightDir);
 
-    vec3 result = CalcDirLight(dirLight,    norm, viewDir, albedo, shadow);
+    vec3 result = CalcDirLight(dirLight, norm, viewDir, albedo, shadow);
     for (int i = 0; i < numPointLights; ++i)
         result += CalcPointLight(pointLights[i], norm, FragPos, viewDir, albedo);
 

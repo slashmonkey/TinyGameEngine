@@ -5,21 +5,22 @@
 #include "Camera.h"
 #include "Events.h"
 
-class Input {
-public:
-  Input(Camera& camera, float screenWidth, float screenHeight);
+class Input
+{
+  public:
+    Input(Camera& camera, float screenWidth, float screenHeight);
 
-  void onEvent(Event& e);
+    void onEvent(Event& e);
 
-  void processKeyboard(GLFWwindow* window, float deltaTime);
+    void processKeyboard(GLFWwindow* window, float deltaTime);
 
-private:
-  Camera& m_camera;
+  private:
+    Camera& m_camera;
 
-  float m_lastX;
-  float m_lastY;
-  bool m_firstMouse;
+    float m_lastX;
+    float m_lastY;
+    bool m_firstMouse;
 
-  bool onMouseMoved(MouseMovedEvent& e);
-  bool onMouseScrolled(MouseScrolledEvent& e);
+    bool onMouseMoved(MouseMovedEvent& e);
+    bool onMouseScrolled(MouseScrolledEvent& e);
 };

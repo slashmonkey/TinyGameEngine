@@ -1,5 +1,108 @@
 ﻿---
+Language: Cpp
+Standard: Latest
+BasedOnStyle: LLVM
+
+# indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+
+# line length
+ColumnLimit: 120
+
+# brace style
+BreakBeforeBraces: Allman
+
+BraceWrapping:
+  AfterClass: true
+  AfterStruct: true
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterControlStatement: true
+  BeforeElse: true
+  BeforeCatch: true
+  IndentBraces: false
+
+# pointer / reference
 PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+# spacing
+SpaceBeforeParens: ControlStatements
+SpacesInParentheses: false
+SpacesInSquareBrackets: false
+SpacesInAngles: false
+SpaceInEmptyParentheses: false
+SpaceAfterCStyleCast: true
+SpaceBeforeAssignmentOperators: true
+
+# short statements
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: false
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+
+# parameters / arguments
+BinPackParameters: false
+BinPackArguments: false
+AllowAllParametersOfDeclarationOnNextLine: false
+
+# constructors
+ConstructorInitializerIndentWidth: 4
+BreakConstructorInitializers: BeforeComma
+
+# switch
+IndentCaseLabels: true
+
+# alignment (disabled for stable diffs)
+AlignOperands: true
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignTrailingComments: false
+
+# templates
 AlwaysBreakTemplateDeclarations: Yes
-ColumnLimit: 130
-...
+
+# namespace
+NamespaceIndentation: All
+FixNamespaceComments: true
+
+# includes
+SortIncludes: true
+IncludeBlocks: Regroup
+
+IncludeCategories:
+  - Regex: '^<'
+    Priority: 1
+  - Regex: '^"(engine|core)/'
+    Priority: 2
+  - Regex: '^"(runtime|game)/'
+    Priority: 3
+  - Regex: '^"'
+    Priority: 4
+
+# comments
+ReflowComments: false
+
+# misc
+Cpp11BracedListStyle: true
+BreakStringLiterals: false
+MaxEmptyLinesToKeep: 1
+KeepEmptyLinesAtTheStartOfBlocks: false
+
+# macros
+IndentPPDirectives: None
+
+# lambdas
+AllowShortLambdasOnASingleLine: Empty
+
+# formatting behavior
+SortUsingDeclarations: true
+SpaceBeforeCtorInitializerColon: true
+SpaceBeforeInheritanceColon: true
+SpaceAfterLogicalNot: false

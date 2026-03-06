@@ -11,35 +11,42 @@
 #include "ShadowMap.h"
 #include "Window.h"
 
-class World {
-public:
-  explicit World(Window& window);
+class World
+{
+  public:
+    explicit World(Window& window);
 
-  // ── Object management ─────────────────────────────────────────
-  void addObject(std::shared_ptr<Drawable> obj);
-  void removeObject(const std::shared_ptr<Drawable>& obj);
+    // ── Object management ─────────────────────────────────────────
+    void addObject(std::shared_ptr<Drawable> obj);
+    void removeObject(const std::shared_ptr<Drawable>& obj);
 
-  // ── Light management ──────────────────────────────────────────
-  void addLight(std::shared_ptr<Light> light);
-  void removeLight(const std::shared_ptr<Light>& light);
+    // ── Light management ──────────────────────────────────────────
+    void addLight(std::shared_ptr<Light> light);
+    void removeLight(const std::shared_ptr<Light>& light);
 
-  // ── Per-frame API ─────────────────────────────────────────────
-  void loadDemoScene();
-  void update(float dt);
-  void render();
+    // ── Per-frame API ─────────────────────────────────────────────
+    void loadDemoScene();
+    void update(float dt);
+    void render();
 
-  // ── Accessors ─────────────────────────────────────────────────
-  Camera& getCamera() { return camera; }
-  const std::vector<std::shared_ptr<Light>>& getLights() const { return lights; }
+    // ── Accessors ─────────────────────────────────────────────────
+    Camera& getCamera()
+    {
+        return camera;
+    }
+    const std::vector<std::shared_ptr<Light>>& getLights() const
+    {
+        return lights;
+    }
 
-private:
-  Window& window;
-  Camera camera;
-  Input input;
-  ShadowMap shadowMap;
+  private:
+    Window& window;
+    Camera camera;
+    Input input;
+    ShadowMap shadowMap;
 
-  std::vector<std::shared_ptr<Drawable>> objects;
-  std::vector<std::shared_ptr<Light>> lights;
+    std::vector<std::shared_ptr<Drawable>> objects;
+    std::vector<std::shared_ptr<Light>> lights;
 
-  glm::mat4 computeLightSpaceMatrix() const;
+    glm::mat4 computeLightSpaceMatrix() const;
 };

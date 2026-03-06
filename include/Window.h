@@ -7,30 +7,38 @@
 
 #include "Events.h"
 
-class Window {
-public:
-  using EventCallbackFn = std::function<void(Event&)>;
+class Window
+{
+  public:
+    using EventCallbackFn = std::function<void(Event&)>;
 
-  Window(unsigned int width, unsigned int height, const std::string& title);
-  ~Window();
+    Window(unsigned int width, unsigned int height, const std::string& title);
+    ~Window();
 
-  bool init();
-  bool shouldClose() const;
-  void swapBuffers() const;
-  void pollEvents() const;
+    bool init();
+    bool shouldClose() const;
+    void swapBuffers() const;
+    void pollEvents() const;
 
-  GLFWwindow* getGLFWWindow() const { return m_window; }
-  void getFramebufferSize(int& width, int& height) const;
+    GLFWwindow* getGLFWWindow() const
+    {
+        return m_window;
+    }
+    void getFramebufferSize(int& width, int& height) const;
 
-  inline void setEventCallback(const EventCallbackFn& callback) { m_Data.EventCallback = callback; }
+    inline void setEventCallback(const EventCallbackFn& callback)
+    {
+        m_Data.EventCallback = callback;
+    }
 
-private:
-  GLFWwindow* m_window;
+  private:
+    GLFWwindow* m_window;
 
-  struct WindowData {
-    std::string Title;
-    unsigned int Width, Height;
-    EventCallbackFn EventCallback;
-  };
-  WindowData m_Data;
+    struct WindowData
+    {
+        std::string Title;
+        unsigned int Width, Height;
+        EventCallbackFn EventCallback;
+    };
+    WindowData m_Data;
 };

@@ -1,27 +1,29 @@
 #pragma once
 
-#include "Mesh.h"
-#include "Shader.h"
-#include "Texture.h"
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
 #include <string>
 #include <vector>
 
-class Model {
-public:
-  explicit Model(const std::string& path);
-  void draw(const Shader& shader) const;
-  // Draw all meshes using an already-bound depth shader (shadow pass).
-  void drawDepth(const Shader& depthShader) const;
+#include "Mesh.h"
+#include "Shader.h"
+#include "Texture.h"
 
-private:
-  std::vector<Mesh> meshes;
-  std::vector<Texture> textures_loaded; // dedup cache
-  std::string directory;
+class Model
+{
+  public:
+    explicit Model(const std::string& path);
+    void draw(const Shader& shader) const;
+    // Draw all meshes using an already-bound depth shader (shadow pass).
+    void drawDepth(const Shader& depthShader) const;
 
-  void loadModel(const std::string& path);
-  void processNode(aiNode* node, const aiScene* scene);
-  Mesh processMesh(aiMesh* mesh, const aiScene* scene);
+  private:
+    std::vector<Mesh> meshes;
+    std::vector<Texture> textures_loaded; // dedup cache
+    std::string directory;
+
+    void loadModel(const std::string& path);
+    void processNode(aiNode* node, const aiScene* scene);
+    Mesh processMesh(aiMesh* mesh, const aiScene* scene);
 };

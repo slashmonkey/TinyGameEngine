@@ -1,23 +1,25 @@
 #pragma once
 
-#include "VBO.h"
 #include <glad/glad.h>
 
-class VAO {
-public:
-  unsigned int ID;
+#include "VBO.h"
 
-  VAO();
-  ~VAO();
+class VAO
+{
+  public:
+    unsigned int ID;
 
-  VAO(const VAO&) = delete;
-  VAO& operator=(const VAO&) = delete;
+    VAO();
+    ~VAO();
 
-  VAO(VAO&& other) noexcept;
-  VAO& operator=(VAO&& other) noexcept;
+    VAO(const VAO&) = delete;
+    VAO& operator=(const VAO&) = delete;
 
-  void linkAttrib(const VBO& vbo, GLuint layout, GLint count, GLenum type, GLsizei stride, const void* offset) const;
+    VAO(VAO&& other) noexcept;
+    VAO& operator=(VAO&& other) noexcept;
 
-  void bind() const;
-  void unbind() const;
+    void linkAttrib(const VBO& vbo, GLuint layout, GLint count, GLenum type, GLsizei stride, const void* offset) const;
+
+    void bind() const;
+    void unbind() const;
 };

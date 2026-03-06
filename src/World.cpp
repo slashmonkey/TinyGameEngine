@@ -11,150 +11,188 @@
 #include "LitCube.h"
 #include "ModelInstance.h"
 
-World::World(Window& window) : window(window), camera(glm::vec3(0.0f, 1.5f, 5.0f)), input(camera, 1280.0f, 720.0f) {
-  // Wire up window events to input handler
-  window.setEventCallback([this](Event& e) { input.onEvent(e); });
+World::World(Window& window)
+    : window(window)
+    , camera(glm::vec3(0.0f, 1.5f, 5.0f))
+    , input(camera, 1280.0f, 720.0f)
+{
+    // Wire up window events to input handler
+    window.setEventCallback(
+        [this](Event& e)
+        {
+            input.onEvent(e);
+        });
 }
 
 // ── Object management ────────────────────────────────────────────
-void World::addObject(std::shared_ptr<Drawable> obj) { objects.push_back(std::move(obj)); }
+void World::addObject(std::shared_ptr<Drawable> obj)
+{
+    objects.push_back(std::move(obj));
+}
 
-void World::removeObject(const std::shared_ptr<Drawable>& obj) {
-  objects.erase(std::remove(objects.begin(), objects.end(), obj), objects.end());
+void World::removeObject(const std::shared_ptr<Drawable>& obj)
+{
+    objects.erase(std::remove(objects.begin(), objects.end(), obj), objects.end());
 }
 
 // ── Light management ─────────────────────────────────────────────
-void World::addLight(std::shared_ptr<Light> light) { lights.push_back(std::move(light)); }
-
-void World::removeLight(const std::shared_ptr<Light>& light) {
-  lights.erase(std::remove(lights.begin(), lights.end(), light), lights.end());
+void World::addLight(std::shared_ptr<Light> light)
+{
+    lights.push_back(std::move(light));
 }
 
-void World::loadDemoScene() {
-  // ── Floor (placed below the grid at y=0) ─────────────────────────
-  auto floor = std::make_shared<ModelInstance>("assets/floor/floor.obj");
-  floor->position = glm::vec3(0.0f, 1.0f, 0.0f); // top surface of quad at y=0
-  floor->scale = glm::vec3(10.0f, 1.0f, 10.0f);  // 20x20 world units
-  addObject(floor);
+void World::removeLight(const std::shared_ptr<Light>& light)
+{
+    lights.erase(std::remove(lights.begin(), lights.end(), light), lights.end());
+}
 
-  addObject(std::make_shared<Grid>());
+void World::loadDemoScene()
+{
+    // ── Floor (placed below the grid at y=0) ─────────────────────────
+    auto floor = std::make_shared<ModelInstance>("assets/floor/floor.obj");
+    floor->position = glm::vec3(0.0f, 1.0f, 0.0f); // top surface of quad at y=0
+    floor->scale = glm::vec3(10.0f, 1.0f, 10.0f); // 20x20 world units
+    addObject(floor);
 
-  // 1. Unlit cube (left)
-  auto unlitCube = std::make_shared<Cube>();
-  unlitCube->position = glm::vec3(-2.0f, 0.6f, 0.0f);
-  addObject(unlitCube);
+    addObject(std::make_shared<Grid>());
 
-  // 2. Gold lit cube (center)
-  auto goldCube = std::make_shared<LitCube>();
-  goldCube->position = glm::vec3(0.0f, 0.6f, 0.0f);
-  goldCube->setMaterial(std::make_shared<Material>(glm::vec3(0.24725f, 0.1995f, 0.0745f), glm::vec3(0.75164f, 0.60648f, 0.22648f),
-                                                   glm::vec3(0.628281f, 0.555802f, 0.366065f), 51.2f));
-  addObject(goldCube);
+    // 1. Unlit cube (left)
+    auto unlitCube = std::make_shared<Cube>();
+    unlitCube->position = glm::vec3(-2.0f, 0.6f, 0.0f);
+    addObject(unlitCube);
 
-  // 3. Chrome lit cube (right)
-  auto chromeCube = std::make_shared<LitCube>();
-  chromeCube->position = glm::vec3(2.0f, 0.6f, 0.0f);
-  chromeCube->setMaterial(std::make_shared<Material>(glm::vec3(0.25f, 0.25f, 0.25f), glm::vec3(0.4f, 0.4f, 0.4f),
-                                                     glm::vec3(0.774597f, 0.774597f, 0.774597f), 76.8f));
-  addObject(chromeCube);
+    // 2. Gold lit cube (center)
+    auto goldCube = std::make_shared<LitCube>();
+    goldCube->position = glm::vec3(0.0f, 0.6f, 0.0f);
+    goldCube->setMaterial(std::make_shared<Material>(glm::vec3(0.24725f, 0.1995f, 0.0745f),
+                                                     glm::vec3(0.75164f, 0.60648f, 0.22648f),
+                                                     glm::vec3(0.628281f, 0.555802f, 0.366065f),
+                                                     51.2f));
+    addObject(goldCube);
 
-  addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.2f, -1.0f, -0.3f), // direction
-                                              glm::vec3(0.05f, 0.05f, 0.05f), // ambient
-                                              glm::vec3(0.4f, 0.4f, 0.4f),    // diffuse
-                                              glm::vec3(0.5f, 0.5f, 0.5f)     // specular
-                                              ));
+    // 3. Chrome lit cube (right)
+    auto chromeCube = std::make_shared<LitCube>();
+    chromeCube->position = glm::vec3(2.0f, 0.6f, 0.0f);
+    chromeCube->setMaterial(std::make_shared<Material>(glm::vec3(0.25f, 0.25f, 0.25f),
+                                                       glm::vec3(0.4f, 0.4f, 0.4f),
+                                                       glm::vec3(0.774597f, 0.774597f, 0.774597f),
+                                                       76.8f));
+    addObject(chromeCube);
 
-  // Helper: add a point light AND a matching lamp-cube in one call.
-  auto addPointLight = [&](std::shared_ptr<PointLight> pl) {
-    addObject(std::make_shared<LampCube>(pl)); // cube marker
-    addLight(std::move(pl));                   // lighting source
-  };
+    addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.2f, -1.0f, -0.3f), // direction
+                                                glm::vec3(0.05f, 0.05f, 0.05f), // ambient
+                                                glm::vec3(0.4f, 0.4f, 0.4f), // diffuse
+                                                glm::vec3(0.5f, 0.5f, 0.5f) // specular
+                                                ));
 
-  addPointLight(std::make_shared<PointLight>(glm::vec3(1.2f, 1.0f, 2.0f), glm::vec3(0.05f, 0.05f, 0.05f),
-                                             glm::vec3(0.8f, 0.8f, 0.8f), glm::vec3(1.0f, 1.0f, 1.0f)));
+    // Helper: add a point light AND a matching lamp-cube in one call.
+    auto addPointLight = [&](std::shared_ptr<PointLight> pl)
+    {
+        addObject(std::make_shared<LampCube>(pl)); // cube marker
+        addLight(std::move(pl)); // lighting source
+    };
 
-  // Red-orange point light
-  addPointLight(std::make_shared<PointLight>(glm::vec3(-3.0f, 1.5f, 1.0f), glm::vec3(0.05f, 0.01f, 0.01f),
-                                             glm::vec3(1.0f, 0.30f, 0.05f), glm::vec3(1.0f, 0.40f, 0.10f)));
+    addPointLight(std::make_shared<PointLight>(glm::vec3(1.2f, 1.0f, 2.0f),
+                                               glm::vec3(0.05f, 0.05f, 0.05f),
+                                               glm::vec3(0.8f, 0.8f, 0.8f),
+                                               glm::vec3(1.0f, 1.0f, 1.0f)));
 
-  // Cyan-blue point light
-  addPointLight(std::make_shared<PointLight>(glm::vec3(0.0f, 2.0f, -3.0f), glm::vec3(0.01f, 0.03f, 0.05f),
-                                             glm::vec3(0.05f, 0.60f, 1.0f), glm::vec3(0.10f, 0.70f, 1.0f)));
+    // Red-orange point light
+    addPointLight(std::make_shared<PointLight>(glm::vec3(-3.0f, 1.5f, 1.0f),
+                                               glm::vec3(0.05f, 0.01f, 0.01f),
+                                               glm::vec3(1.0f, 0.30f, 0.05f),
+                                               glm::vec3(1.0f, 0.40f, 0.10f)));
 
-  // Purple-violet point light
-  addPointLight(std::make_shared<PointLight>(glm::vec3(4.5f, 1.0f, 1.0f), glm::vec3(0.02f, 0.01f, 0.05f),
-                                             glm::vec3(0.65f, 0.10f, 1.0f), glm::vec3(0.80f, 0.20f, 1.0f)));
+    // Cyan-blue point light
+    addPointLight(std::make_shared<PointLight>(glm::vec3(0.0f, 2.0f, -3.0f),
+                                               glm::vec3(0.01f, 0.03f, 0.05f),
+                                               glm::vec3(0.05f, 0.60f, 1.0f),
+                                               glm::vec3(0.10f, 0.70f, 1.0f)));
 
-  // ── Mannequin (FBX with texture) ────────────────────────────────
-  auto mannequin =
-      std::make_shared<ModelInstance>("assets/KayKit_Character_Animations/Mannequin Character/characters/Mannequin_Medium.fbx");
-  mannequin->position = glm::vec3(4.0f, 0.0f, 0.0f); // right of the cubes
-  mannequin->scale = glm::vec3(1.0f);                // FBX is already in metres
-  addObject(mannequin);
+    // Purple-violet point light
+    addPointLight(std::make_shared<PointLight>(glm::vec3(4.5f, 1.0f, 1.0f),
+                                               glm::vec3(0.02f, 0.01f, 0.05f),
+                                               glm::vec3(0.65f, 0.10f, 1.0f),
+                                               glm::vec3(0.80f, 0.20f, 1.0f)));
+
+    // ── Mannequin (FBX with texture) ────────────────────────────────
+    auto mannequin = std::make_shared<ModelInstance>(
+        "assets/KayKit_Character_Animations/Mannequin Character/characters/Mannequin_Medium.fbx");
+    mannequin->position = glm::vec3(4.0f, 0.0f, 0.0f); // right of the cubes
+    mannequin->scale = glm::vec3(1.0f); // FBX is already in metres
+    addObject(mannequin);
 }
 
 // ── Per-frame update (input, animation logic) ────────────────────
-void World::update(float dt) {
-  input.processKeyboard(window.getGLFWWindow(), dt);
-  for (auto& obj : objects) {
-    obj->update(dt);
-  }
+void World::update(float dt)
+{
+    input.processKeyboard(window.getGLFWWindow(), dt);
+    for (auto& obj : objects)
+    {
+        obj->update(dt);
+    }
 }
 
 // ── Light-space matrix for shadow mapping ────────────────────────
 // Builds an orthographic frustum that covers the playable scene volume
 // by "looking from" the first directional light's position.
-glm::mat4 World::computeLightSpaceMatrix() const {
-  // Find the first directional light
-  glm::vec3 lightDir(-0.2f, -1.0f, -0.3f); // fallback
-  for (const auto& l : lights) {
-    if (auto* d = dynamic_cast<DirectionalLight*>(l.get())) {
-      lightDir = d->direction;
-      break;
+glm::mat4 World::computeLightSpaceMatrix() const
+{
+    // Find the first directional light
+    glm::vec3 lightDir(-0.2f, -1.0f, -0.3f); // fallback
+    for (const auto& l : lights)
+    {
+        if (auto* d = dynamic_cast<DirectionalLight*>(l.get()))
+        {
+            lightDir = d->direction;
+            break;
+        }
     }
-  }
 
-  // Place the "light camera" far enough above the scene centre
-  glm::vec3 sceneCenter(0.0f, 0.0f, 0.0f);
-  glm::vec3 lightPos = sceneCenter - glm::normalize(lightDir) * 20.0f;
+    // Place the "light camera" far enough above the scene centre
+    glm::vec3 sceneCenter(0.0f, 0.0f, 0.0f);
+    glm::vec3 lightPos = sceneCenter - glm::normalize(lightDir) * 20.0f;
 
-  glm::mat4 lightView = glm::lookAt(lightPos, sceneCenter, glm::vec3(0.0f, 1.0f, 0.0f));
+    glm::mat4 lightView = glm::lookAt(lightPos, sceneCenter, glm::vec3(0.0f, 1.0f, 0.0f));
 
-  // Ortho frustum sized to cover the demo scene comfortably
-  float halfW = 14.0f, halfH = 14.0f;
-  glm::mat4 lightProj = glm::ortho(-halfW, halfW, -halfH, halfH, 1.0f, 60.0f);
+    // Ortho frustum sized to cover the demo scene comfortably
+    float halfW = 14.0f, halfH = 14.0f;
+    glm::mat4 lightProj = glm::ortho(-halfW, halfW, -halfH, halfH, 1.0f, 60.0f);
 
-  return lightProj * lightView;
+    return lightProj * lightView;
 }
 
 // ── Render ───────────────────────────────────────────────────────
-void World::render() {
-  // ── Pass 1: Shadow map ────────────────────────────────────────
-  glm::mat4 lsm = computeLightSpaceMatrix();
+void World::render()
+{
+    // ── Pass 1: Shadow map ────────────────────────────────────────
+    glm::mat4 lsm = computeLightSpaceMatrix();
 
-  shadowMap.beginDepthPass(lsm);
-  for (const auto& obj : objects) {
-    obj->drawDepth(shadowMap.depthShader());
-  }
-  shadowMap.endDepthPass();
+    shadowMap.beginDepthPass(lsm);
+    for (const auto& obj : objects)
+    {
+        obj->drawDepth(shadowMap.depthShader());
+    }
+    shadowMap.endDepthPass();
 
-  // ── Pass 2: Scene rendering ───────────────────────────────────
-  int width, height;
-  window.getFramebufferSize(width, height);
-  glViewport(0, 0, width, height);
+    // ── Pass 2: Scene rendering ───────────────────────────────────
+    int width, height;
+    window.getFramebufferSize(width, height);
+    glViewport(0, 0, width, height);
 
-  glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
-  glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-  // Bind shadow depth texture to the reserved unit
-  shadowMap.bindToUnit();
+    // Bind shadow depth texture to the reserved unit
+    shadowMap.bindToUnit();
 
-  glm::mat4 view = camera.getViewMatrix();
-  float aspect = static_cast<float>(width) / static_cast<float>(height);
-  glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
+    glm::mat4 view = camera.getViewMatrix();
+    float aspect = static_cast<float>(width) / static_cast<float>(height);
+    glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
 
-  RenderContext ctx{view, projection, camera.Position, lights, lsm, ShadowMap::TEXTURE_UNIT};
-  for (const auto& obj : objects) {
-    obj->draw(ctx);
-  }
+    RenderContext ctx{view, projection, camera.Position, lights, lsm, ShadowMap::TEXTURE_UNIT};
+    for (const auto& obj : objects)
+    {
+        obj->draw(ctx);
+    }
 }
