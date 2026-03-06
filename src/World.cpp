@@ -65,9 +65,21 @@ void World::loadDemoScene() {
 
   addLight(std::make_shared<PointLight>(glm::vec3(1.2f, 1.0f, 2.0f),    // position
                                         glm::vec3(0.05f, 0.05f, 0.05f), // ambient
-                                        glm::vec3(0.8f, 0.8f, 0.8f),    // diffuse
+                                        glm::vec3(0.8f, 0.8f, 0.8f),    // diffuse (white)
                                         glm::vec3(1.0f, 1.0f, 1.0f)     // specular
                                         ));
+
+  // Red-orange point light
+  addLight(std::make_shared<PointLight>(glm::vec3(-3.0f, 1.5f, 1.0f), glm::vec3(0.05f, 0.01f, 0.01f),
+                                        glm::vec3(1.0f, 0.30f, 0.05f), glm::vec3(1.0f, 0.40f, 0.10f)));
+
+  // Cyan-blue point light
+  addLight(std::make_shared<PointLight>(glm::vec3(0.0f, 2.0f, -3.0f), glm::vec3(0.01f, 0.03f, 0.05f),
+                                        glm::vec3(0.05f, 0.60f, 1.0f), glm::vec3(0.10f, 0.70f, 1.0f)));
+
+  // Purple-violet point light
+  addLight(std::make_shared<PointLight>(glm::vec3(4.5f, 1.0f, 1.0f), glm::vec3(0.02f, 0.01f, 0.05f),
+                                        glm::vec3(0.65f, 0.10f, 1.0f), glm::vec3(0.80f, 0.20f, 1.0f)));
 
   // ── Mannequin (FBX with texture) ────────────────────────────────
   auto mannequin =

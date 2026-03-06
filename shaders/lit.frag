@@ -29,7 +29,9 @@ struct PointLight {
     vec3 diffuse;
     vec3 specular;
 };
-uniform PointLight pointLight;
+#define MAX_POINT_LIGHTS 8
+uniform PointLight pointLights[MAX_POINT_LIGHTS];
+uniform int numPointLights;
 
 struct Material {
     vec3 ambient;
@@ -105,7 +107,8 @@ void main() {
     float shadow = ShadowCalculation(fragPosLightSpace, norm, lightDir);
 
     vec3 result = CalcDirLight(dirLight, norm, viewDir, shadow);
-    result += CalcPointLight(pointLight, norm, fragPos, viewDir);
+    for (int i = 0; i < numPointLights; ++i)
+        result += CalcPointLight(pointLights[i], norm, fragPos, viewDir);
 
     FragColor = vec4(result * vertexColor, 1.0);
 }

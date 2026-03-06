@@ -86,16 +86,16 @@ void LitCube::draw(const RenderContext& ctx) const {
   }
 
   // Apply lights by type using their own applyToShader methods.
-  int dirIdx = 0, pointIdx = 0;
+  int pointIdx = 0;
   for (const auto& light : ctx.lights) {
     if (auto* d = dynamic_cast<DirectionalLight*>(light.get())) {
       d->applyToShader(*shader, "dirLight");
-      (void)dirIdx++;
     } else if (auto* p = dynamic_cast<PointLight*>(light.get())) {
-      p->applyToShader(*shader, "pointLight");
-      (void)pointIdx++;
+      p->applyToShader(*shader, "pointLights[" + std::to_string(pointIdx) + "]");
+      ++pointIdx;
     }
   }
+  shader->setInt("numPointLights", pointIdx);
 
   mesh->draw(GL_TRIANGLES);
 }

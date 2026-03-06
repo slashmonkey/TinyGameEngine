@@ -28,12 +28,16 @@ void ModelInstance::draw(const RenderContext& ctx) const {
   shader->setInt("shadowMap", ctx.shadowMapUnit);
 
   // Lights
+  int pointIdx = 0;
   for (const auto& light : ctx.lights) {
     if (auto* d = dynamic_cast<DirectionalLight*>(light.get()))
       d->applyToShader(*shader, "dirLight");
-    else if (auto* p = dynamic_cast<PointLight*>(light.get()))
-      p->applyToShader(*shader, "pointLight");
+    else if (auto* p = dynamic_cast<PointLight*>(light.get())) {
+      p->applyToShader(*shader, "pointLights[" + std::to_string(pointIdx) + "]");
+      ++pointIdx;
+    }
   }
+  shader->setInt("numPointLights", pointIdx);
 
   model->draw(*shader);
 }
