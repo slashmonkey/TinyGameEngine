@@ -44,6 +44,7 @@ set(SOURCES
     src/Model.cpp
     src/ModelInstance.cpp
     src/ShadowMap.cpp
+    src/LampCube.cpp
 )
 
 # ── GLFW (static library) ───────────────────────────────────────

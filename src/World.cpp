@@ -6,6 +6,7 @@
 
 #include "Cube.h"
 #include "Grid.h"
+#include "LampCube.h"
 #include "Light.h"
 #include "LitCube.h"
 #include "ModelInstance.h"
@@ -63,23 +64,26 @@ void World::loadDemoScene() {
                                               glm::vec3(0.5f, 0.5f, 0.5f)     // specular
                                               ));
 
-  addLight(std::make_shared<PointLight>(glm::vec3(1.2f, 1.0f, 2.0f),    // position
-                                        glm::vec3(0.05f, 0.05f, 0.05f), // ambient
-                                        glm::vec3(0.8f, 0.8f, 0.8f),    // diffuse (white)
-                                        glm::vec3(1.0f, 1.0f, 1.0f)     // specular
-                                        ));
+  // Helper: add a point light AND a matching lamp-cube in one call.
+  auto addPointLight = [&](std::shared_ptr<PointLight> pl) {
+    addObject(std::make_shared<LampCube>(pl)); // cube marker
+    addLight(std::move(pl));                   // lighting source
+  };
+
+  addPointLight(std::make_shared<PointLight>(glm::vec3(1.2f, 1.0f, 2.0f), glm::vec3(0.05f, 0.05f, 0.05f),
+                                             glm::vec3(0.8f, 0.8f, 0.8f), glm::vec3(1.0f, 1.0f, 1.0f)));
 
   // Red-orange point light
-  addLight(std::make_shared<PointLight>(glm::vec3(-3.0f, 1.5f, 1.0f), glm::vec3(0.05f, 0.01f, 0.01f),
-                                        glm::vec3(1.0f, 0.30f, 0.05f), glm::vec3(1.0f, 0.40f, 0.10f)));
+  addPointLight(std::make_shared<PointLight>(glm::vec3(-3.0f, 1.5f, 1.0f), glm::vec3(0.05f, 0.01f, 0.01f),
+                                             glm::vec3(1.0f, 0.30f, 0.05f), glm::vec3(1.0f, 0.40f, 0.10f)));
 
   // Cyan-blue point light
-  addLight(std::make_shared<PointLight>(glm::vec3(0.0f, 2.0f, -3.0f), glm::vec3(0.01f, 0.03f, 0.05f),
-                                        glm::vec3(0.05f, 0.60f, 1.0f), glm::vec3(0.10f, 0.70f, 1.0f)));
+  addPointLight(std::make_shared<PointLight>(glm::vec3(0.0f, 2.0f, -3.0f), glm::vec3(0.01f, 0.03f, 0.05f),
+                                             glm::vec3(0.05f, 0.60f, 1.0f), glm::vec3(0.10f, 0.70f, 1.0f)));
 
   // Purple-violet point light
-  addLight(std::make_shared<PointLight>(glm::vec3(4.5f, 1.0f, 1.0f), glm::vec3(0.02f, 0.01f, 0.05f),
-                                        glm::vec3(0.65f, 0.10f, 1.0f), glm::vec3(0.80f, 0.20f, 1.0f)));
+  addPointLight(std::make_shared<PointLight>(glm::vec3(4.5f, 1.0f, 1.0f), glm::vec3(0.02f, 0.01f, 0.05f),
+                                             glm::vec3(0.65f, 0.10f, 1.0f), glm::vec3(0.80f, 0.20f, 1.0f)));
 
   // ── Mannequin (FBX with texture) ────────────────────────────────
   auto mannequin =
