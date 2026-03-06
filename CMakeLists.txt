@@ -83,3 +83,10 @@ add_custom_command(TARGET TinyGameEngine POST_BUILD
         "${CMAKE_CURRENT_SOURCE_DIR}/shaders"
         "$<TARGET_FILE_DIR:TinyGameEngine>/shaders"
 )
+
+# ── Copy assets to build directory (post-build so models can be found) ──
+add_custom_command(TARGET TinyGameEngine POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets"
+        "$<TARGET_FILE_DIR:TinyGameEngine>/assets"
+)
