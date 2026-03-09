@@ -1,9 +1,9 @@
 #pragma once
 
+#include <array>
 #include <memory>
 #include <vector>
 
-// Forward declarations — callers need not include imgui.h
 struct GLFWwindow;
 class Light;
 class Drawable;
@@ -22,6 +22,11 @@ class DebugUI
                 Camera& camera);
 
   private:
+    static constexpr int FPS_SAMPLES = 128;
+    std::array<float, FPS_SAMPLES> frameTimes_{};
+    std::array<float, FPS_SAMPLES> fpsSamples_{};
+    int frameIndex_ = 0;
+
     void drawPerformancePanel(float dt);
     void drawLightsPanel(std::vector<std::shared_ptr<Light>>& lights);
     void drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects);

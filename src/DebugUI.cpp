@@ -117,35 +117,42 @@ void DebugUI::render(float dt,
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
 
-// ── Performance tab ──────────────────────────────────────────────────────────
-
 void DebugUI::drawPerformancePanel(float dt)
 {
-    // TODO
-}
+    float instFps = dt > 0.0f ? 1.0f / dt : 0.0f;
+    frameTimes_[frameIndex_] = dt * 1000.0f;
+    fpsSamples_[frameIndex_] = instFps;
+    frameIndex_ = (frameIndex_ + 1) % FPS_SAMPLES;
 
-// ── Lights tab ───────────────────────────────────────────────────────────────
+    float sum = 0.0f;
+    for (float t : frameTimes_)
+        sum += t;
+    float avgMs = sum / FPS_SAMPLES;
+    float avgFps = avgMs > 0.0f ? 1000.0f / avgMs : 0.0f;
+
+    ImGui::Text("FPS (avg):   %.1f", avgFps);
+    ImGui::Text("FPS (inst):  %.1f", instFps);
+    ImGui::Text("Frame time:  %.3f ms", dt * 1000.0f);
+    ImGui::Spacing();
+    char overlay[32];
+    snprintf(overlay, sizeof(overlay), "avg %.1f", avgFps);
+    ImGui::PlotLines("##fps", fpsSamples_.data(), FPS_SAMPLES, frameIndex_, overlay, 0.0f, 200.0f, ImVec2(0, 70));
+}
 
 void DebugUI::drawLightsPanel(std::vector<std::shared_ptr<Light>>& lights)
 {
     // TODO
 }
 
-// ── Scene tab ────────────────────────────────────────────────────────────────
-
 void DebugUI::drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects)
 {
     // TODO
 }
 
-// ── Shadow tab ───────────────────────────────────────────────────────────────
-
 void DebugUI::drawShadowPanel(ShadowMap& shadowMap)
 {
     // TODO
 }
-
-// ── Camera tab ───────────────────────────────────────────────────────────────
 
 void DebugUI::drawCameraPanel(Camera& camera)
 {
