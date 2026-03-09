@@ -45,6 +45,14 @@ set(SOURCES
     src/ModelInstance.cpp
     src/ShadowMap.cpp
     src/LampCube.cpp
+    src/DebugUI.cpp
+    # ── ImGui (vendored) ────────────────────────────────────────
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_draw.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_tables.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_widgets.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_impl_glfw.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_impl_opengl3.cpp
 )
 
 # ── GLFW (static library) ───────────────────────────────────────
@@ -59,12 +67,15 @@ add_executable(TinyGameEngine ${SOURCES})
 target_include_directories(TinyGameEngine PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
     "${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui"
 )
 
-# Silence macOS OpenGL deprecation warnings; prevent GLFW from including system GL
+# Silence macOS OpenGL deprecation warnings; prevent GLFW from including system GL.
+# Tell the ImGui OpenGL3 backend to use our existing glad loader.
 target_compile_definitions(TinyGameEngine PRIVATE
     GL_SILENCE_DEPRECATION
     GLFW_INCLUDE_NONE
+    IMGUI_IMPL_OPENGL_LOADER_GLAD
 )
 
 target_link_libraries(TinyGameEngine
