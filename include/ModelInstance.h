@@ -17,6 +17,6 @@ class ModelInstance : public Drawable
     void drawDepth(const Shader& depthShader) const override;
 
   private:
-    std::unique_ptr<Model> model;
-    std::shared_ptr<Shader> shader;
+    std::unique_ptr<Model> model_;
+    std::shared_ptr<Shader> shader_;
 };

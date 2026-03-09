@@ -51,18 +51,18 @@ Model::Model(const std::string& path)
 
 void Model::draw(const Shader& shader) const
 {
-    if (meshes.empty())
+    if (meshes_.empty())
     {
         std::cerr << "[Model] draw() called but no meshes were loaded!\n";
         return;
     }
-    for (const auto& mesh : meshes)
+    for (const auto& mesh : meshes_)
         mesh.draw(shader);
 }
 
 void Model::drawDepth(const Shader& depthShader) const
 {
-    for (const auto& mesh : meshes)
+    for (const auto& mesh : meshes_)
         mesh.draw(GL_TRIANGLES);
 }
 
@@ -83,7 +83,7 @@ void Model::loadModel(const std::string& path)
         return;
     }
 
-    directory = path.substr(0, path.find_last_of('/'));
+    directory_ = path.substr(0, path.find_last_of('/'));
     processNode(scene->mRootNode, scene);
 
     // AABB debug output so we can tell how large / where the model is
@@ -98,7 +98,7 @@ void Model::loadModel(const std::string& path)
         }
     }
     std::cout << "[Model] Loaded: " << path << "\n"
-              << "        meshes=" << meshes.size() << "  AABB min=(" << bbMin.x << "," << bbMin.y << "," << bbMin.z
+              << "        meshes=" << meshes_.size() << "  AABB min=(" << bbMin.x << "," << bbMin.y << "," << bbMin.z
               << ")"
               << "  max=(" << bbMax.x << "," << bbMax.y << "," << bbMax.z << ")\n";
 }
@@ -106,7 +106,7 @@ void Model::loadModel(const std::string& path)
 void Model::processNode(aiNode* node, const aiScene* scene)
 {
     for (unsigned int i = 0; i < node->mNumMeshes; i++)
-        meshes.push_back(processMesh(scene->mMeshes[node->mMeshes[i]], scene));
+        meshes_.push_back(processMesh(scene->mMeshes[node->mMeshes[i]], scene));
     for (unsigned int i = 0; i < node->mNumChildren; i++)
         processNode(node->mChildren[i], scene);
 }
@@ -151,11 +151,11 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
             {
                 aiString str;
                 mat->GetTexture(aiType, i, &str);
-                std::string resolved = resolveTexturePath(str.C_Str(), directory);
+                std::string resolved = resolveTexturePath(str.C_Str(), directory_);
 
                 // Dedup within this model
                 bool found = false;
-                for (const auto& t : textures_loaded)
+                for (const auto& t : texturesLoaded_)
                 {
                     if (t.path == resolved)
                     {
@@ -168,7 +168,7 @@ Mesh Model::processMesh(aiMesh* mesh, const aiScene* scene)
                 {
                     Texture tex{cachedLoad(resolved), typeName, resolved};
                     textures.push_back(tex);
-                    textures_loaded.push_back(tex);
+                    texturesLoaded_.push_back(tex);
                 }
             }
         };

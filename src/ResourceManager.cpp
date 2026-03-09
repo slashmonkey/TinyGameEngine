@@ -11,22 +11,22 @@ std::shared_ptr<Shader>
 ResourceManager::loadShader(const std::string& name, const std::string& vertexPath, const std::string& fragmentPath)
 {
     // Return the existing shader if it already exists
-    auto it = shaders.find(name);
-    if (it != shaders.end())
+    auto it = shaders_.find(name);
+    if (it != shaders_.end())
     {
         return it->second;
     }
 
     // Otherwise, create a new one
     auto shader = std::make_shared<Shader>(vertexPath.c_str(), fragmentPath.c_str());
-    shaders[name] = shader;
+    shaders_[name] = shader;
     return shader;
 }
 
 std::shared_ptr<Shader> ResourceManager::getShader(const std::string& name)
 {
-    auto it = shaders.find(name);
-    if (it != shaders.end())
+    auto it = shaders_.find(name);
+    if (it != shaders_.end())
     {
         return it->second;
     }
@@ -41,22 +41,22 @@ std::shared_ptr<Mesh> ResourceManager::loadMesh(const std::string& name,
                                                 const std::vector<VertexAttrib>& attribs)
 {
     // Return the existing mesh if it already exists
-    auto it = meshes.find(name);
-    if (it != meshes.end())
+    auto it = meshes_.find(name);
+    if (it != meshes_.end())
     {
         return it->second;
     }
 
     // Otherwise, create a new one
     auto mesh = std::make_shared<Mesh>(data, size, vertexCount, attribs);
-    meshes[name] = mesh;
+    meshes_[name] = mesh;
     return mesh;
 }
 
 std::shared_ptr<Mesh> ResourceManager::getMesh(const std::string& name)
 {
-    auto it = meshes.find(name);
-    if (it != meshes.end())
+    auto it = meshes_.find(name);
+    if (it != meshes_.end())
     {
         return it->second;
     }
@@ -65,6 +65,6 @@ std::shared_ptr<Mesh> ResourceManager::getMesh(const std::string& name)
 
 void ResourceManager::clear()
 {
-    shaders.clear();
-    meshes.clear();
+    shaders_.clear();
+    meshes_.clear();
 }

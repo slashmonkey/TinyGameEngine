@@ -1,19 +1,14 @@
 #include "DebugUI.h"
 
-// --- ImGui core ---
+#include <GLFW/glfw3.h>
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
-
-// --- Engine headers ---
-#include <GLFW/glfw3.h>
 
 #include "Camera.h"
 #include "Drawable.h"
 #include "Light.h"
 #include "ShadowMap.h"
-
-// ── Init / Shutdown ──────────────────────────────────────────────────────────
 
 void DebugUI::init(GLFWwindow* window)
 {
@@ -23,11 +18,9 @@ void DebugUI::init(GLFWwindow* window)
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-    // ── Dark theme with custom accent colours ────────────────────────
     ImGui::StyleColorsDark();
     ImGuiStyle& style = ImGui::GetStyle();
 
-    // Rounded corners + tighter padding for a modern look
     style.WindowRounding = 8.0f;
     style.FrameRounding = 5.0f;
     style.GrabRounding = 4.0f;
@@ -38,7 +31,6 @@ void DebugUI::init(GLFWwindow* window)
     style.WindowPadding = ImVec2(10, 10);
     style.WindowBorderSize = 0.0f;
 
-    // Accent: vibrant teal/cyan (#00BFA5-ish)
     auto* c = style.Colors;
     c[ImGuiCol_TitleBg] = ImVec4(0.08f, 0.13f, 0.17f, 1.00f);
     c[ImGuiCol_TitleBgActive] = ImVec4(0.00f, 0.47f, 0.40f, 1.00f);
@@ -60,7 +52,7 @@ void DebugUI::init(GLFWwindow* window)
     c[ImGuiCol_SeparatorHovered] = ImVec4(0.00f, 0.75f, 0.65f, 1.00f);
     c[ImGuiCol_SeparatorActive] = ImVec4(0.00f, 0.90f, 0.78f, 1.00f);
 
-    ImGui_ImplGlfw_InitForOpenGL(window, /*install_callbacks=*/true);
+    ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init("#version 410 core");
 }
 
@@ -70,8 +62,6 @@ void DebugUI::shutdown()
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
 }
-
-// ── Per-frame render ─────────────────────────────────────────────────────────
 
 void DebugUI::render(float dt,
                      std::vector<std::shared_ptr<Light>>& lights,

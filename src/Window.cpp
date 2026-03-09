@@ -3,18 +3,18 @@
 #include <iostream>
 
 Window::Window(unsigned int width, unsigned int height, const std::string& title)
-    : m_window(nullptr)
+    : window_(nullptr)
 {
-    m_Data.Title = title;
-    m_Data.Width = width;
-    m_Data.Height = height;
+    data_.Title = title;
+    data_.Width = width;
+    data_.Height = height;
 }
 
 Window::~Window()
 {
-    if (m_window)
+    if (window_)
     {
-        glfwDestroyWindow(m_window);
+        glfwDestroyWindow(window_);
     }
     glfwTerminate();
 }
@@ -34,19 +34,19 @@ bool Window::init()
     glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
 #endif
 
-    m_window = glfwCreateWindow(m_Data.Width, m_Data.Height, m_Data.Title.c_str(), nullptr, nullptr);
-    if (!m_window)
+    window_ = glfwCreateWindow(data_.Width, data_.Height, data_.Title.c_str(), nullptr, nullptr);
+    if (!window_)
     {
         std::cerr << "Failed to create GLFW window\n";
         glfwTerminate();
         return false;
     }
 
-    glfwMakeContextCurrent(m_window);
-    glfwSetWindowUserPointer(m_window, &m_Data);
+    glfwMakeContextCurrent(window_);
+    glfwSetWindowUserPointer(window_, &data_);
 
     // Set GLFW callbacks
-    glfwSetWindowSizeCallback(m_window,
+    glfwSetWindowSizeCallback(window_,
                               [](GLFWwindow* window, int width, int height)
                               {
                                   WindowData& data = *(WindowData*) glfwGetWindowUserPointer(window);
@@ -59,7 +59,7 @@ bool Window::init()
                                       data.EventCallback(event);
                               });
 
-    glfwSetWindowCloseCallback(m_window,
+    glfwSetWindowCloseCallback(window_,
                                [](GLFWwindow* window)
                                {
                                    WindowData& data = *(WindowData*) glfwGetWindowUserPointer(window);
@@ -68,7 +68,7 @@ bool Window::init()
                                        data.EventCallback(event);
                                });
 
-    glfwSetKeyCallback(m_window,
+    glfwSetKeyCallback(window_,
                        [](GLFWwindow* window, int key, int scancode, int action, int mods)
                        {
                            WindowData& data = *(WindowData*) glfwGetWindowUserPointer(window);
@@ -98,7 +98,7 @@ bool Window::init()
                            }
                        });
 
-    glfwSetMouseButtonCallback(m_window,
+    glfwSetMouseButtonCallback(window_,
                                [](GLFWwindow* window, int button, int action, int mods)
                                {
                                    WindowData& data = *(WindowData*) glfwGetWindowUserPointer(window);
@@ -122,7 +122,7 @@ bool Window::init()
                                    }
                                });
 
-    glfwSetScrollCallback(m_window,
+    glfwSetScrollCallback(window_,
                           [](GLFWwindow* window, double xOffset, double yOffset)
                           {
                               WindowData& data = *(WindowData*) glfwGetWindowUserPointer(window);
@@ -131,7 +131,7 @@ bool Window::init()
                                   data.EventCallback(event);
                           });
 
-    glfwSetCursorPosCallback(m_window,
+    glfwSetCursorPosCallback(window_,
                              [](GLFWwindow* window, double xPos, double yPos)
                              {
                                  WindowData& data = *(WindowData*) glfwGetWindowUserPointer(window);
@@ -140,7 +140,7 @@ bool Window::init()
                                      data.EventCallback(event);
                              });
 
-    glfwSetInputMode(m_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    glfwSetInputMode(window_, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     if (!gladLoadGLLoader(reinterpret_cast<GLADloadproc>(glfwGetProcAddress)))
     {
@@ -153,14 +153,14 @@ bool Window::init()
 
 bool Window::shouldClose() const
 {
-    return m_window ? glfwWindowShouldClose(m_window) : true;
+    return window_ ? glfwWindowShouldClose(window_) : true;
 }
 
 void Window::swapBuffers() const
 {
-    if (m_window)
+    if (window_)
     {
-        glfwSwapBuffers(m_window);
+        glfwSwapBuffers(window_);
     }
 }
 
@@ -171,9 +171,9 @@ void Window::pollEvents() const
 
 void Window::getFramebufferSize(int& width, int& height) const
 {
-    if (m_window)
+    if (window_)
     {
-        glfwGetFramebufferSize(m_window, &width, &height);
+        glfwGetFramebufferSize(window_, &width, &height);
     }
     else
     {

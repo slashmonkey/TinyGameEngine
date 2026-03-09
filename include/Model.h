@@ -19,9 +19,9 @@ class Model
     void drawDepth(const Shader& depthShader) const;
 
   private:
-    std::vector<Mesh> meshes;
-    std::vector<Texture> textures_loaded; // dedup cache
-    std::string directory;
+    std::vector<Mesh> meshes_;
+    std::vector<Texture> texturesLoaded_; // dedup cache
+    std::string directory_;
 
     void loadModel(const std::string& path);
     void processNode(aiNode* node, const aiScene* scene);

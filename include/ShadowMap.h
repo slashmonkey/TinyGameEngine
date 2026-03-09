@@ -38,21 +38,21 @@ class ShadowMap
 
     GLuint depthTexture() const
     {
-        return depthTex;
+        return depthTex_;
     }
     const Shader& depthShader() const
     {
-        return *shader;
+        return *shader_;
     }
     const glm::mat4& lightSpaceMatrix() const
     {
-        return lightSpaceMat;
+        return lightSpaceMat_;
     }
 
   private:
-    GLuint fbo = 0;
-    GLuint depthTex = 0;
+    GLuint fbo_ = 0;
+    GLuint depthTex_ = 0;
 
-    glm::mat4 lightSpaceMat{1.0f};
-    std::shared_ptr<Shader> shader;
+    glm::mat4 lightSpaceMat_{1.0f};
+    std::shared_ptr<Shader> shader_;
 };

@@ -22,17 +22,17 @@ class Window
 
     GLFWwindow* getGLFWWindow() const
     {
-        return m_window;
+        return window_;
     }
     void getFramebufferSize(int& width, int& height) const;
 
     inline void setEventCallback(const EventCallbackFn& callback)
     {
-        m_Data.EventCallback = callback;
+        data_.EventCallback = callback;
     }
 
   private:
-    GLFWwindow* m_window;
+    GLFWwindow* window_;
 
     struct WindowData
     {
@@ -40,5 +40,5 @@ class Window
         unsigned int Width, Height;
         EventCallbackFn EventCallback;
     };
-    WindowData m_Data;
+    WindowData data_;
 };

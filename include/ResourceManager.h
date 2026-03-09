@@ -34,6 +34,6 @@ class ResourceManager
     ResourceManager() = default;
     ~ResourceManager() = default;
 
-    std::map<std::string, std::shared_ptr<Shader>> shaders;
-    std::map<std::string, std::shared_ptr<Mesh>> meshes;
+    std::map<std::string, std::shared_ptr<Shader>> shaders_;
+    std::map<std::string, std::shared_ptr<Mesh>> meshes_;
 };
