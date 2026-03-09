@@ -2,6 +2,11 @@
 
 #include <GLFW/glfw3.h>
 #include <imgui.h>
+// clang-format off
+#include <ImGuizmo.h>
+// clang-format on
+#include <glm/gtc/type_ptr.hpp>
+#include <glm/gtx/matrix_decompose.hpp>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
 #include <string>
@@ -73,6 +78,7 @@ void DebugUI::render(float dt,
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
+    ImGuizmo::BeginFrame();
 
     // Single docked-style panel on the left
     ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
@@ -96,7 +102,7 @@ void DebugUI::render(float dt,
         }
         if (ImGui::BeginTabItem("Scene"))
         {
-            drawScenePanel(objects);
+            drawScenePanel(objects, camera);
             ImGui::EndTabItem();
         }
         if (ImGui::BeginTabItem("Shadow"))
@@ -190,7 +196,7 @@ void DebugUI::drawLightsPanel(std::vector<std::shared_ptr<Light>>& lights)
     }
 }
 
-void DebugUI::drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects)
+void DebugUI::drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects, Camera& camera)
 {
     if (objects.empty())
     {
@@ -227,6 +233,58 @@ void DebugUI::drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects)
                 obj->rotation = glm::radians(rotDeg);
 
             ImGui::DragFloat3("Scale", &obj->scale.x, 0.01f, 0.001f, 100.0f);
+
+            // ── ImGuizmo ──────────────────────────────────────────────────
+            static ImGuizmo::OPERATION currentGizmoOperation = ImGuizmo::TRANSLATE;
+            static ImGuizmo::MODE currentGizmoMode = ImGuizmo::WORLD;
+
+            ImGui::SeparatorText("Gizmo");
+            if (ImGui::RadioButton("Translate", currentGizmoOperation == ImGuizmo::TRANSLATE))
+                currentGizmoOperation = ImGuizmo::TRANSLATE;
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Rotate", currentGizmoOperation == ImGuizmo::ROTATE))
+                currentGizmoOperation = ImGuizmo::ROTATE;
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Scale", currentGizmoOperation == ImGuizmo::SCALE))
+                currentGizmoOperation = ImGuizmo::SCALE;
+
+            if (currentGizmoOperation != ImGuizmo::SCALE)
+            {
+                if (ImGui::RadioButton("Local", currentGizmoMode == ImGuizmo::LOCAL))
+                    currentGizmoMode = ImGuizmo::LOCAL;
+                ImGui::SameLine();
+                if (ImGui::RadioButton("World", currentGizmoMode == ImGuizmo::WORLD))
+                    currentGizmoMode = ImGuizmo::WORLD;
+            }
+
+            ImGuiIO& io = ImGui::GetIO();
+            ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+
+            glm::mat4 cameraView = camera.getViewMatrix();
+            float aspect = io.DisplaySize.x / io.DisplaySize.y;
+            glm::mat4 cameraProjection = glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
+
+            glm::mat4 modelMat = obj->modelMatrix();
+
+            ImGuizmo::Manipulate(glm::value_ptr(cameraView),
+                                 glm::value_ptr(cameraProjection),
+                                 currentGizmoOperation,
+                                 currentGizmoMode,
+                                 glm::value_ptr(modelMat));
+
+            if (ImGuizmo::IsUsing())
+            {
+                glm::vec3 translation;
+                glm::vec3 rotation;
+                glm::vec3 scale;
+                ImGuizmo::DecomposeMatrixToComponents(glm::value_ptr(modelMat),
+                                                      glm::value_ptr(translation),
+                                                      glm::value_ptr(rotation),
+                                                      glm::value_ptr(scale));
+                obj->position = translation;
+                obj->rotation = glm::radians(rotation);
+                obj->scale = scale;
+            }
         }
     }
     else

@@ -39,9 +39,9 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 - [ ] **Scripting Integration:** Bind Lua or Python for high-level gameplay logic.
 
 ## 7. Development Tools & Editor
-- [ ] **Dear ImGui Integration:** Add an in-game HUD for debugging and property inspection.
-- [ ] **Scene Outliner:** A UI to view and modify the `World` hierarchy at runtime.
-- [ ] **Gizmos:** Visual handles for moving/rotating objects in the viewport.
+- [x] **Dear ImGui Integration:** Add an in-game HUD for debugging and property inspection.
+- [x] **Scene Outliner:** A UI to view and modify the `World` hierarchy at runtime.
+- [x] **Gizmos:** Visual handles for moving/rotating objects in the viewport.
 
 ## 8. Platform & Build System
 - [x] **Modular CMake:** Sources are organized into `src/` and `include/` with a clean build pass.
@@ -51,7 +51,6 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 
 ### Next Steps for TinyGameEngine:
 
-1. **ImGui HUD:** Integrate Dear ImGui to show a real-time FPS counter and allow tweaking light positions and material parameters with sliders.
+1. **Physically Based Rendering (PBR):** Upgrade material systems to a metallic-roughness pipeline.
 2. **ECS Transition:** Start moving toward an Entity Component System for better scaling as the scene grows.
-3. **Physically Based Rendering (PBR):** Upgrade material systems to a metallic-roughness pipeline.
-4. **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.
+3. **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.

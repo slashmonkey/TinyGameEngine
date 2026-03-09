@@ -53,6 +53,7 @@ set(SOURCES
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_widgets.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_impl_glfw.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_impl_opengl3.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/ImGuizmo.cpp
 )
 
 # ── GLFW (static library) ───────────────────────────────────────
