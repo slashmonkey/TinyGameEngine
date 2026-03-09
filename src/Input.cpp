@@ -3,10 +3,10 @@
 #include <GLFW/glfw3.h>
 
 Input::Input(Camera& camera, float screenWidth, float screenHeight)
-    : m_camera(camera)
-    , m_lastX(screenWidth / 2.0f)
-    , m_lastY(screenHeight / 2.0f)
-    , m_firstMouse(true)
+    : camera_(camera)
+    , lastX_(screenWidth / 2.0f)
+    , lastY_(screenHeight / 2.0f)
+    , firstMouse_(true)
 {
 }
 
@@ -27,25 +27,30 @@ void Input::onEvent(Event& e)
 
 bool Input::onMouseMoved(MouseMovedEvent& e)
 {
-    if (m_firstMouse)
+    if (!cameraActive_)
+        return false; // let ImGui have the event
+
+    if (firstMouse_)
     {
-        m_lastX = e.getX();
-        m_lastY = e.getY();
-        m_firstMouse = false;
+        lastX_ = e.getX();
+        lastY_ = e.getY();
+        firstMouse_ = false;
     }
 
-    float xOffset = e.getX() - m_lastX;
-    float yOffset = m_lastY - e.getY(); // y is inverted in screen space
-    m_lastX = e.getX();
-    m_lastY = e.getY();
+    float xOffset = e.getX() - lastX_;
+    float yOffset = lastY_ - e.getY(); // y is inverted in screen space
+    lastX_ = e.getX();
+    lastY_ = e.getY();
 
-    m_camera.processMouseMovement(xOffset, yOffset);
+    camera_.processMouseMovement(xOffset, yOffset);
     return true;
 }
 
 bool Input::onMouseScrolled(MouseScrolledEvent& e)
 {
-    m_camera.processMouseScroll(e.getYOffset());
+    if (!cameraActive_)
+        return false;
+    camera_.processMouseScroll(e.getYOffset());
     return true;
 }
 
@@ -54,16 +59,40 @@ void Input::processKeyboard(GLFWwindow* window, float deltaTime)
     if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         glfwSetWindowShouldClose(window, true);
 
+    // ── F5: toggle camera / UI mouse mode ────────────────────────────
+    bool f5Down = (glfwGetKey(window, GLFW_KEY_F5) == GLFW_PRESS);
+    if (f5Down && !f5WasDown_)
+        setCameraActive(window, !cameraActive_);
+    f5WasDown_ = f5Down;
+
+    if (!cameraActive_)
+        return; // keyboard movement is camera-only
+
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        m_camera.processKeyboard(CameraMovement::FORWARD, deltaTime);
+        camera_.processKeyboard(CameraMovement::FORWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        m_camera.processKeyboard(CameraMovement::BACKWARD, deltaTime);
+        camera_.processKeyboard(CameraMovement::BACKWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        m_camera.processKeyboard(CameraMovement::LEFT, deltaTime);
+        camera_.processKeyboard(CameraMovement::LEFT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        m_camera.processKeyboard(CameraMovement::RIGHT, deltaTime);
+        camera_.processKeyboard(CameraMovement::RIGHT, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
-        m_camera.processKeyboard(CameraMovement::UP, deltaTime);
+        camera_.processKeyboard(CameraMovement::UP, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-        m_camera.processKeyboard(CameraMovement::DOWN, deltaTime);
+        camera_.processKeyboard(CameraMovement::DOWN, deltaTime);
+}
+
+void Input::setCameraActive(GLFWwindow* window, bool active)
+{
+    cameraActive_ = active;
+    if (active)
+    {
+        // Re-capture cursor; reset first-mouse so there's no jump
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+        firstMouse_ = true;
+    }
+    else
+    {
+        glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    }
 }

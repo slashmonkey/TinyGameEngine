@@ -1,5 +1,6 @@
 #include "World.h"
 
+#include <GLFW/glfw3.h>
 #include <algorithm>
 #include <glad/glad.h>
 #include <glm/gtc/matrix_transform.hpp>
@@ -12,38 +13,48 @@
 #include "ModelInstance.h"
 
 World::World(Window& window)
-    : window(window)
-    , camera(glm::vec3(0.0f, 1.5f, 5.0f))
-    , input(camera, 1280.0f, 720.0f)
+    : window_(window)
+    , camera_(glm::vec3(0.0f, 1.5f, 5.0f))
+    , input_(camera_, 1280.0f, 720.0f)
 {
     // Wire up window events to input handler
-    window.setEventCallback(
+    window_.setEventCallback(
         [this](Event& e)
         {
-            input.onEvent(e);
+            input_.onEvent(e);
         });
+
+    debugUI_.init(window_.getGLFWWindow());
+
+    // Start in camera mode — capture the cursor immediately
+    glfwSetInputMode(window_.getGLFWWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+}
+
+World::~World()
+{
+    debugUI_.shutdown();
 }
 
 // ── Object management ────────────────────────────────────────────
 void World::addObject(std::shared_ptr<Drawable> obj)
 {
-    objects.push_back(std::move(obj));
+    objects_.push_back(std::move(obj));
 }
 
 void World::removeObject(const std::shared_ptr<Drawable>& obj)
 {
-    objects.erase(std::remove(objects.begin(), objects.end(), obj), objects.end());
+    objects_.erase(std::remove(objects_.begin(), objects_.end(), obj), objects_.end());
 }
 
 // ── Light management ─────────────────────────────────────────────
 void World::addLight(std::shared_ptr<Light> light)
 {
-    lights.push_back(std::move(light));
+    lights_.push_back(std::move(light));
 }
 
 void World::removeLight(const std::shared_ptr<Light>& light)
 {
-    lights.erase(std::remove(lights.begin(), lights.end(), light), lights.end());
+    lights_.erase(std::remove(lights_.begin(), lights_.end(), light), lights_.end());
 }
 
 void World::loadDemoScene()
@@ -126,8 +137,9 @@ void World::loadDemoScene()
 // ── Per-frame update (input, animation logic) ────────────────────
 void World::update(float dt)
 {
-    input.processKeyboard(window.getGLFWWindow(), dt);
-    for (auto& obj : objects)
+    dt_ = dt;
+    input_.processKeyboard(window_.getGLFWWindow(), dt);
+    for (auto& obj : objects_)
     {
         obj->update(dt);
     }
@@ -140,7 +152,7 @@ glm::mat4 World::computeLightSpaceMatrix() const
 {
     // Find the first directional light
     glm::vec3 lightDir(-0.2f, -1.0f, -0.3f); // fallback
-    for (const auto& l : lights)
+    for (const auto& l : lights_)
     {
         if (auto* d = dynamic_cast<DirectionalLight*>(l.get()))
         {
@@ -168,31 +180,34 @@ void World::render()
     // ── Pass 1: Shadow map ────────────────────────────────────────
     glm::mat4 lsm = computeLightSpaceMatrix();
 
-    shadowMap.beginDepthPass(lsm);
-    for (const auto& obj : objects)
+    shadowMap_.beginDepthPass(lsm);
+    for (const auto& obj : objects_)
     {
-        obj->drawDepth(shadowMap.depthShader());
+        obj->drawDepth(shadowMap_.depthShader());
     }
-    shadowMap.endDepthPass();
+    shadowMap_.endDepthPass();
 
     // ── Pass 2: Scene rendering ───────────────────────────────────
     int width, height;
-    window.getFramebufferSize(width, height);
+    window_.getFramebufferSize(width, height);
     glViewport(0, 0, width, height);
 
     glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // Bind shadow depth texture to the reserved unit
-    shadowMap.bindToUnit();
+    shadowMap_.bindToUnit();
 
-    glm::mat4 view = camera.getViewMatrix();
+    glm::mat4 view = camera_.getViewMatrix();
     float aspect = static_cast<float>(width) / static_cast<float>(height);
-    glm::mat4 projection = glm::perspective(glm::radians(camera.Zoom), aspect, 0.1f, 100.0f);
+    glm::mat4 projection = glm::perspective(glm::radians(camera_.Zoom), aspect, 0.1f, 100.0f);
 
-    RenderContext ctx{view, projection, camera.Position, lights, lsm, ShadowMap::TEXTURE_UNIT};
-    for (const auto& obj : objects)
+    RenderContext ctx{view, projection, camera_.Position, lights_, lsm, ShadowMap::TEXTURE_UNIT};
+    for (const auto& obj : objects_)
     {
         obj->draw(ctx);
     }
+
+    // ── Pass 3: Debug UI (ImGui overlay) ─────────────────────────────
+    debugUI_.render(dt_, lights_, objects_, shadowMap_, camera_);
 }
