@@ -4,6 +4,7 @@
 #include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
+#include <string>
 
 #include "Camera.h"
 #include "Drawable.h"
@@ -141,12 +142,104 @@ void DebugUI::drawPerformancePanel(float dt)
 
 void DebugUI::drawLightsPanel(std::vector<std::shared_ptr<Light>>& lights)
 {
-    // TODO
+    if (lights.empty())
+    {
+        ImGui::TextDisabled("No lights in the scene.");
+        return;
+    }
+
+    for (int i = 0; i < static_cast<int>(lights.size()); ++i)
+    {
+        auto& lightPtr = lights[i];
+        if (!lightPtr)
+            continue;
+
+        // Detect light type for the header label
+        std::string label;
+        bool isDir = dynamic_cast<DirectionalLight*>(lightPtr.get()) != nullptr;
+        bool isPoint = dynamic_cast<PointLight*>(lightPtr.get()) != nullptr;
+        if (isDir)
+            label = "Directional Light ##" + std::to_string(i);
+        else if (isPoint)
+            label = "Point Light ##" + std::to_string(i);
+        else
+            label = "Light ##" + std::to_string(i);
+
+        ImGui::PushID(i);
+        if (ImGui::CollapsingHeader(label.c_str()))
+        {
+            // ── Colour channels ───────────────────────────────────────
+            ImGui::SeparatorText("Color");
+            ImGui::ColorEdit3("Ambient", &lightPtr->ambient.x);
+            ImGui::ColorEdit3("Diffuse", &lightPtr->diffuse.x);
+            ImGui::ColorEdit3("Specular", &lightPtr->specular.x);
+
+            // ── Type-specific properties ──────────────────────────────
+            if (auto* dl = dynamic_cast<DirectionalLight*>(lightPtr.get()))
+            {
+                ImGui::SeparatorText("Direction");
+                ImGui::SliderFloat3("Direction", &dl->direction.x, -1.0f, 1.0f);
+            }
+            else if (auto* pl = dynamic_cast<PointLight*>(lightPtr.get()))
+            {
+                ImGui::SeparatorText("Position");
+                ImGui::DragFloat3("Position", &pl->position.x, 0.1f);
+
+                ImGui::SeparatorText("Attenuation");
+                ImGui::SliderFloat("Constant", &pl->constant, 0.01f, 2.0f);
+                ImGui::SliderFloat("Linear", &pl->linear, 0.0f, 1.0f);
+                ImGui::SliderFloat("Quadratic", &pl->quadratic, 0.0f, 0.5f);
+            }
+        }
+        ImGui::PopID();
+    }
 }
 
 void DebugUI::drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects)
 {
-    // TODO
+    if (objects.empty())
+    {
+        ImGui::TextDisabled("No objects in the scene.");
+        return;
+    }
+
+    // Left child: selectable list
+    const float listWidth = 120.0f;
+    ImGui::BeginChild("##obj_list", ImVec2(listWidth, 0), ImGuiChildFlags_Borders);
+    for (int i = 0; i < static_cast<int>(objects.size()); ++i)
+    {
+        std::string entry = "Object " + std::to_string(i);
+        if (ImGui::Selectable(entry.c_str(), selectedObject_ == i))
+            selectedObject_ = i;
+    }
+    ImGui::EndChild();
+
+    // Right child: inspector for the selected object
+    ImGui::SameLine();
+    ImGui::BeginChild("##obj_inspector", ImVec2(0, 0), ImGuiChildFlags_None);
+
+    if (selectedObject_ >= 0 && selectedObject_ < static_cast<int>(objects.size()))
+    {
+        auto& obj = objects[selectedObject_];
+        if (obj)
+        {
+            ImGui::SeparatorText("Transform");
+            ImGui::DragFloat3("Position", &obj->position.x, 0.05f);
+
+            // rotation stored as Euler radians – display in degrees for readability
+            glm::vec3 rotDeg = glm::degrees(obj->rotation);
+            if (ImGui::DragFloat3("Rotation", &rotDeg.x, 0.5f, -360.0f, 360.0f))
+                obj->rotation = glm::radians(rotDeg);
+
+            ImGui::DragFloat3("Scale", &obj->scale.x, 0.01f, 0.001f, 100.0f);
+        }
+    }
+    else
+    {
+        ImGui::TextDisabled("Select an object.");
+    }
+
+    ImGui::EndChild();
 }
 
 void DebugUI::drawShadowPanel(ShadowMap& shadowMap)
