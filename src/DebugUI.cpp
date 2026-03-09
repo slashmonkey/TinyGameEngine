@@ -104,11 +104,6 @@ void DebugUI::render(float dt,
             drawShadowPanel(shadowMap);
             ImGui::EndTabItem();
         }
-        if (ImGui::BeginTabItem("Camera"))
-        {
-            drawCameraPanel(camera);
-            ImGui::EndTabItem();
-        }
         ImGui::EndTabBar();
     }
 
@@ -244,10 +239,11 @@ void DebugUI::drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects)
 
 void DebugUI::drawShadowPanel(ShadowMap& shadowMap)
 {
-    // TODO
-}
+    ImGui::Text("Resolution:  %d x %d", ShadowMap::SHADOW_WIDTH, ShadowMap::SHADOW_HEIGHT);
 
-void DebugUI::drawCameraPanel(Camera& camera)
-{
-    // TODO
+    ImGui::Spacing();
+
+    float panelW = ImGui::GetContentRegionAvail().x;
+    ImTextureID texId = static_cast<ImTextureID>(shadowMap.depthTexture());
+    ImGui::Image(texId, ImVec2(panelW, panelW), ImVec2(0, 1), ImVec2(1, 0));
 }

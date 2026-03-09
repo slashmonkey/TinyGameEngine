@@ -31,7 +31,6 @@ class DebugUI
     void drawLightsPanel(std::vector<std::shared_ptr<Light>>& lights);
     void drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects);
     void drawShadowPanel(ShadowMap& shadowMap);
-    void drawCameraPanel(Camera& camera);
 
     int selectedObject_ = -1; // index into the objects vector; -1 = nothing selected
 };
