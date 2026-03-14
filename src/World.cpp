@@ -12,6 +12,7 @@
 #include "LitCube.h"
 #include "ModelInstance.h"
 #include "PBRCube.h"
+#include "PBRModelInstance.h"
 
 World::World(Window& window)
     : window_(window)
@@ -130,6 +131,31 @@ void World::loadDemoScene()
     mannequin->position = glm::vec3(4.0f, 0.0f, 0.0f); // right of the cubes
     mannequin->scale = glm::vec3(1.0f); // FBX is already in metres
     addObject(mannequin);
+
+    // ── Robo-Shiba (FBX with PBR textures) ─────────────────────────
+    auto roboShiba =
+        std::make_shared<PBRModelInstance>("assets/robo-shiba/source/Shiba_Inu.fbx", "assets/robo-shiba/textures");
+    roboShiba->position = glm::vec3(-4.0f, 0.0f, 0.0f); // left of the cubes
+    roboShiba->scale = glm::vec3(0.016f); // Matches the height of the Mannequin
+    addObject(roboShiba);
+
+    // Light for Robo-Shiba (Left/Front)
+    addPointLight(std::make_shared<PointLight>(glm::vec3(-5.5f, 1.2f, 1.5f),
+                                               glm::vec3(0.01f),
+                                               glm::vec3(0.2f, 0.8f, 0.2f), // Bright Green
+                                               glm::vec3(0.2f, 1.0f, 0.2f)));
+
+    // Light for Robo-Shiba (Right/Back)
+    addPointLight(std::make_shared<PointLight>(glm::vec3(-2.8f, 0.8f, -1.8f),
+                                               glm::vec3(0.01f),
+                                               glm::vec3(0.8f, 0.2f, 0.8f), // Magenta
+                                               glm::vec3(1.0f, 0.2f, 1.0f)));
+
+    // Light for Robo-Shiba (Top)
+    addPointLight(std::make_shared<PointLight>(glm::vec3(-4.0f, 3.5f, 0.0f),
+                                               glm::vec3(0.02f),
+                                               glm::vec3(0.9f, 0.9f, 0.7f), // Warm Yellow/White
+                                               glm::vec3(1.0f, 1.0f, 0.8f)));
 }
 
 // ── Per-frame update (input, animation logic) ────────────────────

@@ -45,6 +45,7 @@ set(SOURCES
     src/Texture.cpp
     src/Model.cpp
     src/ModelInstance.cpp
+    src/PBRModelInstance.cpp
     src/ShadowMap.cpp
     src/LampCube.cpp
     src/DebugUI.cpp
