@@ -103,8 +103,11 @@ void LitCube::draw(const RenderContext& ctx) const
         }
         else if (auto* p = dynamic_cast<PointLight*>(light.get()))
         {
-            p->applyToShader(*shader, "pointLights[" + std::to_string(pointIdx) + "]");
-            ++pointIdx;
+            if (pointIdx < MAX_POINT_LIGHTS)
+            {
+                p->applyToShader(*shader, "pointLights[" + std::to_string(pointIdx) + "]");
+                ++pointIdx;
+            }
         }
     }
     shader->setInt("numPointLights", pointIdx);

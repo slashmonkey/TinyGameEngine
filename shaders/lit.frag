@@ -116,7 +116,8 @@ void main()
     float shadow = ShadowCalculation(fragPosLightSpace, norm, lightDir);
 
     vec3 result = CalcDirLight(dirLight, norm, viewDir, shadow);
-    for (int i = 0; i < numPointLights; ++i)
+    int maxLights = min(numPointLights, MAX_POINT_LIGHTS);
+    for (int i = 0; i < maxLights; ++i)
         result += CalcPointLight(pointLights[i], norm, fragPos, viewDir);
 
     FragColor = vec4(result * vertexColor, 1.0);

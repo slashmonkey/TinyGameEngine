@@ -5,6 +5,8 @@
 
 #include "Shader.h"
 
+constexpr int MAX_POINT_LIGHTS = 8;
+
 class Light
 {
   public:

@@ -33,6 +33,8 @@ set(SOURCES
     src/Mesh.cpp
     src/Cube.cpp
     src/LitCube.cpp
+    src/PBRCube.cpp
+    src/PBRMaterial.cpp
     src/Light.cpp
     src/Drawable.cpp
     src/World.cpp

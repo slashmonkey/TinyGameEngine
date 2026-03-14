@@ -11,6 +11,7 @@
 #include "Light.h"
 #include "LitCube.h"
 #include "ModelInstance.h"
+#include "PBRCube.h"
 
 World::World(Window& window)
     : window_(window)
@@ -81,14 +82,11 @@ void World::loadDemoScene()
                                                      51.2f));
     addObject(goldCube);
 
-    // 3. Chrome lit cube (right)
-    auto chromeCube = std::make_shared<LitCube>();
-    chromeCube->position = glm::vec3(2.0f, 0.6f, 0.0f);
-    chromeCube->setMaterial(std::make_shared<Material>(glm::vec3(0.25f, 0.25f, 0.25f),
-                                                       glm::vec3(0.4f, 0.4f, 0.4f),
-                                                       glm::vec3(0.774597f, 0.774597f, 0.774597f),
-                                                       76.8f));
-    addObject(chromeCube);
+    // 3. PBR cube (right)
+    auto pbrCube = std::make_shared<PBRCube>();
+    pbrCube->position = glm::vec3(2.0f, 0.6f, 0.0f);
+    pbrCube->setMaterial(std::make_shared<PBRMaterial>(glm::vec3(0.5f, 0.0f, 0.0f), 0.8f, 0.2f, 1.0f));
+    addObject(pbrCube);
 
     addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.2f, -1.0f, -0.3f), // direction
                                                 glm::vec3(0.05f, 0.05f, 0.05f), // ambient
