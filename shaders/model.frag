@@ -103,11 +103,13 @@ vec3 CalcPointLight(PointLight light, vec3 norm, vec3 fragPos, vec3 viewDir, vec
     return ambient + diffuse + specular;
 }
 
+const float GAMMA = 2.2;
+
 void main()
 {
     // Texture is sRGB-encoded – convert to linear so lighting math and the
     // composite's gamma correction operate in a consistent linear colour space.
-    vec3 albedo = hasTexture ? pow(texture(texture_diffuse1, TexCoords).rgb, vec3(2.2)) : pow(VertexColor, vec3(2.2));
+    vec3 albedo = hasTexture ? pow(texture(texture_diffuse1, TexCoords).rgb, vec3(GAMMA)) : pow(VertexColor, vec3(GAMMA));
 
     vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(viewPos - FragPos);

@@ -121,14 +121,16 @@ float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir)
     return shadow;
 }
 
+const float GAMMA = 2.2;
+
 void main()
 {
     // Sample maps
-    vec3 albedo = pow(texture(albedoMap, TexCoords).rgb, vec3(2.2));
+    vec3 albedo = pow(texture(albedoMap, TexCoords).rgb, vec3(GAMMA));
     float metallic = texture(metallicMap, TexCoords).r;
     float roughness = texture(roughnessMap, TexCoords).r;
     float ao = texture(aoMap, TexCoords).r;
-    vec3 emissive = pow(texture(emissiveMap, TexCoords).rgb, vec3(2.2));
+    vec3 emissive = pow(texture(emissiveMap, TexCoords).rgb, vec3(GAMMA));
 
     vec3 N = getNormalFromMap();
     vec3 V = normalize(viewPos - WorldPos);

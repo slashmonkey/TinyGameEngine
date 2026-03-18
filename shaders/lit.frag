@@ -109,6 +109,8 @@ vec3 CalcPointLight(PointLight light, vec3 norm, vec3 fragPos, vec3 viewDir)
     return (ambient + diffuse + specular);
 }
 
+const float GAMMA = 2.2;
+
 void main()
 {
     vec3 norm = normalize(normal);
@@ -124,7 +126,7 @@ void main()
 
     // vertexColor is authored in sRGB space – linearize before combining with
     // lighting so the composite Reinhard + gamma step is applied only once.
-    vec3 linearVC = pow(vertexColor, vec3(2.2));
+    vec3 linearVC = pow(vertexColor, vec3(GAMMA));
     vec3 finalColor = result * linearVC;
     FragColor = vec4(finalColor, 1.0);
 

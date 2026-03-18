@@ -84,14 +84,17 @@ vec3 fresnelSchlick(float cosTheta, vec3 F0)
     return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
 }
 
+const float GAMMA = 2.2;
+
 void main()
 {
+    vec3 albedo = pow(material.albedo, vec3(GAMMA));
     vec3 N = normalize(Normal);
     vec3 V = normalize(viewPos - WorldPos);
 
     // Calculate F0 based on metallic property
     vec3 F0 = vec3(0.04);
-    F0 = mix(F0, material.albedo, material.metallic);
+    F0 = mix(F0, albedo, material.metallic);
 
     vec3 Lo = vec3(0.0);
 
@@ -114,7 +117,7 @@ void main()
         kD *= 1.0 - material.metallic;
 
         float NdotL = max(dot(N, L), 0.0);
-        Lo += (kD * material.albedo / PI + specular) * radiance * NdotL;
+        Lo += (kD * albedo / PI + specular) * radiance * NdotL;
     }
 
     // Point lights
@@ -142,10 +145,10 @@ void main()
         kD *= 1.0 - material.metallic;
 
         float NdotL = max(dot(N, L), 0.0);
-        Lo += (kD * material.albedo / PI + specular) * radiance * NdotL;
+        Lo += (kD * albedo / PI + specular) * radiance * NdotL;
     }
 
-    vec3 ambient = vec3(0.03) * material.albedo * material.ao;
+    vec3 ambient = vec3(0.03) * albedo * material.ao;
     vec3 color = ambient + Lo;
 
     // Output raw HDR (tone-mapping applied in post-process composite)

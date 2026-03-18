@@ -8,9 +8,10 @@ uniform sampler2D bloomBlur;   // blurred bright regions  (unit 11)
 uniform float bloomStrength;   // additive bloom intensity [0..1+]
 uniform float bloomThreshold;  // purely informational here; extraction done in scene shaders
 
+const float GAMMA = 2.2;
+
 void main()
 {
-    const float gamma = 2.2;
 
     vec3 hdrColor  = texture(hdrScene,  TexCoords).rgb;
     vec3 bloomColor = texture(bloomBlur, TexCoords).rgb;
@@ -22,7 +23,7 @@ void main()
     result = result / (result + vec3(1.0));
 
     // Gamma correction
-    result = pow(result, vec3(1.0 / gamma));
+    result = pow(result, vec3(1.0 / GAMMA));
 
     FragColor = vec4(result, 1.0);
 }
