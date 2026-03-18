@@ -1,5 +1,6 @@
 #version 330 core
-out vec4 FragColor;
+layout(location = 0) out vec4 FragColor;
+layout(location = 1) out vec4 BrightColor;
 
 in vec3 WorldPos;
 in vec3 Normal;
@@ -15,6 +16,7 @@ struct Material
 
 uniform Material material;
 uniform vec3 viewPos;
+uniform float bloomThreshold;
 
 struct DirectionalLight
 {
@@ -146,10 +148,10 @@ void main()
     vec3 ambient = vec3(0.03) * material.albedo * material.ao;
     vec3 color = ambient + Lo;
 
-    // HDR Tone mapping
-    color = color / (color + vec3(1.0));
-    // Gamma correction
-    color = pow(color, vec3(1.0 / 2.2));
-
+    // Output raw HDR (tone-mapping applied in post-process composite)
     FragColor = vec4(color, 1.0);
+
+    // Bright-pass extract
+    float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    BrightColor = (luminance > bloomThreshold) ? vec4(color, 1.0) : vec4(0.0, 0.0, 0.0, 1.0);
 }

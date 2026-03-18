@@ -80,8 +80,9 @@ void LampCube::draw(const RenderContext& ctx) const
     shader->setMat4("view", ctx.view);
     shader->setMat4("projection", ctx.projection);
 
-    // Glow colour matches the light's diffuse
-    shader->setVec3("lampColor", light->diffuse);
+    // Glow colour matches the light's diffuse, multiplied to > 1.0 for HDR bloom
+    shader->setVec3("lampColor", light->diffuse * 3.0f);
+    shader->setFloat("bloomThreshold", ctx.bloomThreshold);
 
     mesh->draw(GL_TRIANGLES);
 }

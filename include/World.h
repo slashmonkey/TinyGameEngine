@@ -9,6 +9,7 @@
 #include "Drawable.h"
 #include "Input.h"
 #include "Light.h"
+#include "PostProcessor.h"
 #include "ShadowMap.h"
 #include "Window.h"
 
@@ -54,6 +55,7 @@ class World
     Camera camera_;
     Input input_;
     ShadowMap shadowMap_;
+    PostProcessor postProcessor_;
     DebugUI debugUI_;
 
     std::vector<std::shared_ptr<Drawable>> objects_;

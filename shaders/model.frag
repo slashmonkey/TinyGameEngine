@@ -6,15 +6,16 @@ in vec2 TexCoords;
 in vec3 VertexColor;
 in vec4 FragPosLightSpace;
 
-out vec4 FragColor;
+layout(location = 0) out vec4 FragColor;
+layout(location = 1) out vec4 BrightColor;
 
-// Samplers – set by Mesh::draw(const Shader&)
 uniform sampler2D texture_diffuse1;
 uniform bool hasTexture;
 uniform sampler2D shadowMap;
 
 // Lighting
 uniform vec3 viewPos;
+uniform float bloomThreshold;
 
 struct DirLight
 {
@@ -104,8 +105,9 @@ vec3 CalcPointLight(PointLight light, vec3 norm, vec3 fragPos, vec3 viewDir, vec
 
 void main()
 {
-    // Choose base colour from texture or vertex colour
-    vec3 albedo = hasTexture ? texture(texture_diffuse1, TexCoords).rgb : VertexColor;
+    // Texture is sRGB-encoded – convert to linear so lighting math and the
+    // composite's gamma correction operate in a consistent linear colour space.
+    vec3 albedo = hasTexture ? pow(texture(texture_diffuse1, TexCoords).rgb, vec3(2.2)) : pow(VertexColor, vec3(2.2));
 
     vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(viewPos - FragPos);
@@ -117,5 +119,10 @@ void main()
     for (int i = 0; i < numPointLights; ++i)
         result += CalcPointLight(pointLights[i], norm, FragPos, viewDir, albedo);
 
-    FragColor = vec4(result, 1.0);
+    vec3 finalColor = result;
+    FragColor = vec4(finalColor, 1.0);
+
+    // Bright-pass
+    float luminance = dot(finalColor, vec3(0.2126, 0.7152, 0.0722));
+    BrightColor = (luminance > bloomThreshold) ? vec4(finalColor, 1.0) : vec4(0.0, 0.0, 0.0, 1.0);
 }

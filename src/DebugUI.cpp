@@ -14,6 +14,7 @@
 #include "Camera.h"
 #include "Drawable.h"
 #include "Light.h"
+#include "PostProcessor.h"
 #include "ShadowMap.h"
 
 void DebugUI::init(GLFWwindow* window)
@@ -73,7 +74,8 @@ void DebugUI::render(float dt,
                      std::vector<std::shared_ptr<Light>>& lights,
                      std::vector<std::shared_ptr<Drawable>>& objects,
                      ShadowMap& shadowMap,
-                     Camera& camera)
+                     Camera& camera,
+                     PostProcessor& postProcessor)
 {
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
@@ -108,6 +110,11 @@ void DebugUI::render(float dt,
         if (ImGui::BeginTabItem("Shadow"))
         {
             drawShadowPanel(shadowMap);
+            ImGui::EndTabItem();
+        }
+        if (ImGui::BeginTabItem("Post Process"))
+        {
+            drawPostProcessPanel(postProcessor);
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();
@@ -304,4 +311,16 @@ void DebugUI::drawShadowPanel(ShadowMap& shadowMap)
     float panelW = ImGui::GetContentRegionAvail().x;
     ImTextureID texId = static_cast<ImTextureID>(shadowMap.depthTexture());
     ImGui::Image(texId, ImVec2(panelW, panelW), ImVec2(0, 1), ImVec2(1, 0));
+}
+
+void DebugUI::drawPostProcessPanel(PostProcessor& postProcessor)
+{
+    ImGui::SeparatorText("Bloom Options");
+    ImGui::Checkbox("Enabled", &postProcessor.enabled());
+
+    ImGui::BeginDisabled(!postProcessor.enabled());
+    ImGui::SliderFloat("Threshold", &postProcessor.threshold(), 0.0f, 5.0f, "%.2f");
+    ImGui::SliderInt("Iterations", &postProcessor.iterations(), 0, 20);
+    ImGui::SliderFloat("Strength", &postProcessor.strength(), 0.0f, 5.0f, "%.2f");
+    ImGui::EndDisabled();
 }

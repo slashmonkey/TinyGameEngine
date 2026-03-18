@@ -18,6 +18,7 @@ World::World(Window& window)
     : window_(window)
     , camera_(glm::vec3(0.0f, 1.5f, 5.0f))
     , input_(camera_, 1280.0f, 720.0f)
+    , postProcessor_(1280, 720, /*threshold=*/1.0f, /*iterations=*/6, /*strength=*/0.3f)
 {
     // Wire up window events to input handler
     window_.setEventCallback(
@@ -211,13 +212,17 @@ void World::render()
     }
     shadowMap_.endDepthPass();
 
-    // ── Pass 2: Scene rendering ───────────────────────────────────
+    // ── Pass 2: Scene rendering (into HDR framebuffer) ───────────────
     int width, height;
     window_.getFramebufferSize(width, height);
-    glViewport(0, 0, width, height);
 
-    glClearColor(0.08f, 0.08f, 0.12f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if (width != postProcessor_.width() || height != postProcessor_.height())
+    {
+        postProcessor_.resize(width, height);
+    }
+
+    // Redirect rendering into the HDR MRT framebuffer
+    postProcessor_.bind();
 
     // Bind shadow depth texture to the reserved unit
     shadowMap_.bindToUnit();
@@ -226,12 +231,16 @@ void World::render()
     float aspect = static_cast<float>(width) / static_cast<float>(height);
     glm::mat4 projection = glm::perspective(glm::radians(camera_.Zoom), aspect, 0.1f, 100.0f);
 
-    RenderContext ctx{view, projection, camera_.Position, lights_, lsm, ShadowMap::TEXTURE_UNIT};
+    RenderContext ctx{view, projection, camera_.Position, lights_, lsm, ShadowMap::TEXTURE_UNIT,
+                      postProcessor_.threshold()};
     for (const auto& obj : objects_)
     {
         obj->draw(ctx);
     }
 
+    // ── Pass 3: Bloom extract + blur + composite to screen ────────────
+    postProcessor_.render();
+
     // ── Pass 3: Debug UI (ImGui overlay) ─────────────────────────────
-    debugUI_.render(dt_, lights_, objects_, shadowMap_, camera_);
+    debugUI_.render(dt_, lights_, objects_, shadowMap_, camera_, postProcessor_);
 }

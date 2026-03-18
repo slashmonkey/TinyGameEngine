@@ -9,6 +9,7 @@ class Light;
 class Drawable;
 class ShadowMap;
 class Camera;
+class PostProcessor;
 
 class DebugUI
 {
@@ -19,7 +20,8 @@ class DebugUI
                 std::vector<std::shared_ptr<Light>>& lights,
                 std::vector<std::shared_ptr<Drawable>>& objects,
                 ShadowMap& shadowMap,
-                Camera& camera);
+                Camera& camera,
+                PostProcessor& postProcessor);
 
   private:
     static constexpr int FPS_SAMPLES = 128;
@@ -31,6 +33,7 @@ class DebugUI
     void drawLightsPanel(std::vector<std::shared_ptr<Light>>& lights);
     void drawScenePanel(std::vector<std::shared_ptr<Drawable>>& objects, Camera& camera);
     void drawShadowPanel(ShadowMap& shadowMap);
+    void drawPostProcessPanel(PostProcessor& postProcessor);
 
     int selectedObject_ = -1; // index into the objects vector; -1 = nothing selected
 };

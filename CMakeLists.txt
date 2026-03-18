@@ -49,6 +49,7 @@ set(SOURCES
     src/ShadowMap.cpp
     src/LampCube.cpp
     src/DebugUI.cpp
+    src/PostProcessor.cpp
     # ── ImGui (vendored) ────────────────────────────────────────
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_draw.cpp

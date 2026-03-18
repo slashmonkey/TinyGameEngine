@@ -105,6 +105,7 @@ void PBRCube::draw(const RenderContext& ctx) const
         }
     }
     pbrShader->setInt("numPointLights", pointIdx);
+    pbrShader->setFloat("bloomThreshold", ctx.bloomThreshold);
 
     mesh->draw(GL_TRIANGLES);
 }

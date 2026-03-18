@@ -62,5 +62,6 @@ void Grid::draw(const RenderContext& ctx) const
     shader->setMat4("model", modelMatrix());
     shader->setMat4("view", ctx.view);
     shader->setMat4("projection", ctx.projection);
+    shader->setFloat("bloomThreshold", ctx.bloomThreshold);
     mesh->draw(GL_LINES);
 }

@@ -44,6 +44,7 @@ void ModelInstance::draw(const RenderContext& ctx) const
         }
     }
     shader_->setInt("numPointLights", pointIdx);
+    shader_->setFloat("bloomThreshold", ctx.bloomThreshold);
 
     model_->draw(*shader_);
 }

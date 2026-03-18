@@ -111,6 +111,7 @@ void LitCube::draw(const RenderContext& ctx) const
         }
     }
     shader->setInt("numPointLights", pointIdx);
+    shader->setFloat("bloomThreshold", ctx.bloomThreshold);
 
     mesh->draw(GL_TRIANGLES);
 }

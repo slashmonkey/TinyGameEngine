@@ -5,9 +5,11 @@ in vec3 fragPos;
 in vec3 normal;
 in vec4 fragPosLightSpace;
 
-out vec4 FragColor;
+layout(location = 0) out vec4 FragColor;
+layout(location = 1) out vec4 BrightColor;
 
 uniform vec3 viewPos;
+uniform float bloomThreshold;
 uniform sampler2D shadowMap;
 
 struct DirLight
@@ -120,5 +122,13 @@ void main()
     for (int i = 0; i < maxLights; ++i)
         result += CalcPointLight(pointLights[i], norm, fragPos, viewDir);
 
-    FragColor = vec4(result * vertexColor, 1.0);
+    // vertexColor is authored in sRGB space – linearize before combining with
+    // lighting so the composite Reinhard + gamma step is applied only once.
+    vec3 linearVC = pow(vertexColor, vec3(2.2));
+    vec3 finalColor = result * linearVC;
+    FragColor = vec4(finalColor, 1.0);
+
+    // Bright-pass extract: retain pixel if its perceived luminance exceeds threshold
+    float luminance = dot(finalColor, vec3(0.2126, 0.7152, 0.0722));
+    BrightColor = (luminance > bloomThreshold) ? vec4(finalColor, 1.0) : vec4(0.0, 0.0, 0.0, 1.0);
 }

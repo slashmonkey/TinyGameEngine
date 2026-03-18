@@ -13,9 +13,15 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 - [x] **Basic Lighting:** Implemented Point and Directional light logic using a polymorphic `Light` system.
 - [x] **Material System:** Decoupled surface properties (colors, shininess) from geometry using a dedicated `Material` class.
 - [x] **Texture Support:** Load and manage 2D textures (Diffuse, Specular, Normal maps), integrated with model loading.
-- [ ] **Physically Based Rendering (PBR):** Implement a metallic-roughness pipeline with HDR and Tone Mapping.
+- [x] **Physically Based Rendering (PBR):** Implemented a metallic-roughness pipeline with GGX Distribution and accurate energy conservation.
+- [ ] **Image-Based Lighting (IBL):** Support irradiance maps, pre-filtered environments, and BRDF LUT to provide realistic ambient lighting.
 - [x] **Basic Shadows:** Directional-light shadow mapping with a 2048×2048 depth FBO, two-pass render (depth + scene), and 3×3 PCF for smooth edges. Applied to `LitCube` and `ModelInstance`.
 - [ ] **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.
+
+## 3. Post-Processing
+- [x] **HDR & Tone Mapping:** Implemented HDR framebuffers and exposure-based tone mapping.
+- [x] **Bloom:** Implemented ping-pong Gaussian blur for extracting and glowing bright areas.
+
 
 ## 3. Asset & Resource Management
 - [x] **Synchronous Resource Caching:** `ResourceManager` prevents duplicate loading of the same files.
@@ -51,6 +57,6 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 
 ### Next Steps for TinyGameEngine:
 
-1. **Physically Based Rendering (PBR):** Upgrade material systems to a metallic-roughness pipeline.
+1. **Image-Based Lighting (IBL):** Integrate HDR environments to provide accurate ambient lighting for the newly implemented PBR pipeline.
 2. **ECS Transition:** Start moving toward an Entity Component System for better scaling as the scene grows.
 3. **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.

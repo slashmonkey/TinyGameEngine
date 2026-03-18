@@ -18,6 +18,9 @@ struct RenderContext
     // Shadow-map data (directional light)
     glm::mat4 lightSpaceMatrix{1.0f};
     int shadowMapUnit = 1; // texture unit the shadow depth map is bound to
+
+    // Bloom: luminance threshold for the bright-pass extract in each shader
+    float bloomThreshold = 1.0f;
 };
 
 class Drawable
