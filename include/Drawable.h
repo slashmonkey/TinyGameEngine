@@ -21,6 +21,10 @@ struct RenderContext
 
     // Bloom: luminance threshold for the bright-pass extract in each shader
     float bloomThreshold = 1.0f;
+
+    // PCSS: virtual light size for penumbra estimation (world-space units)
+    float lightSize = 4.0f;
+    bool usePCSS = true;
 };
 
 class Drawable

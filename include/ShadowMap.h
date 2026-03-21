@@ -49,10 +49,31 @@ class ShadowMap
         return lightSpaceMat_;
     }
 
+    // PCSS: virtual light size for penumbra estimation
+    float& lightSize()
+    {
+        return lightSize_;
+    }
+    float lightSize() const
+    {
+        return lightSize_;
+    }
+
+    bool& usePCSS()
+    {
+        return usePCSS_;
+    }
+    bool usePCSS() const
+    {
+        return usePCSS_;
+    }
+
   private:
     GLuint fbo_ = 0;
     GLuint depthTex_ = 0;
 
     glm::mat4 lightSpaceMat_{1.0f};
     std::shared_ptr<Shader> shader_;
+    float lightSize_ = 4.0f;
+    bool usePCSS_ = true;
 };

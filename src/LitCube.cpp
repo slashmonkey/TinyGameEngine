@@ -87,6 +87,8 @@ void LitCube::draw(const RenderContext& ctx) const
     // Shadow map
     shader->setMat4("lightSpaceMatrix", ctx.lightSpaceMatrix);
     shader->setInt("shadowMap", ctx.shadowMapUnit);
+    shader->setFloat("lightSize", ctx.lightSize);
+    shader->setInt("usePCSS", ctx.usePCSS ? 1 : 0);
 
     if (material)
     {

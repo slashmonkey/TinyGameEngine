@@ -232,7 +232,7 @@ void World::render()
     glm::mat4 projection = glm::perspective(glm::radians(camera_.Zoom), aspect, 0.1f, 100.0f);
 
     RenderContext ctx{view, projection, camera_.Position, lights_, lsm, ShadowMap::TEXTURE_UNIT,
-                      postProcessor_.threshold()};
+                      postProcessor_.threshold(), shadowMap_.lightSize(), shadowMap_.usePCSS()};
     for (const auto& obj : objects_)
     {
         obj->draw(ctx);

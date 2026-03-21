@@ -69,6 +69,8 @@ void PBRModelInstance::draw(const RenderContext& ctx) const
     // Shadow map – use unit 8 so it never collides with mesh textures (0-7)
     shader_->setMat4("lightSpaceMatrix", ctx.lightSpaceMatrix);
     shader_->setInt("shadowMap", ctx.shadowMapUnit);
+    shader_->setFloat("lightSize", ctx.lightSize);
+    shader_->setInt("usePCSS", ctx.usePCSS ? 1 : 0);
 
     // Lights
     int pointIdx = 0;

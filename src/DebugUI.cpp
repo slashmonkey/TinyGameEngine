@@ -307,6 +307,21 @@ void DebugUI::drawShadowPanel(ShadowMap& shadowMap)
     ImGui::Text("Resolution:  %d x %d", ShadowMap::SHADOW_WIDTH, ShadowMap::SHADOW_HEIGHT);
 
     ImGui::Spacing();
+    ImGui::SeparatorText("Shadow Mode");
+    ImGui::Checkbox("Use PCSS", &shadowMap.usePCSS());
+    if (ImGui::IsItemHovered())
+        ImGui::SetTooltip("Toggle between classic 3x3 PCF and\n"
+                          "Percentage-Closer Soft Shadows (PCSS).");
+
+    ImGui::BeginDisabled(!shadowMap.usePCSS());
+    ImGui::SliderFloat("Light Size", &shadowMap.lightSize(), 0.0f, 20.0f, "%.1f");
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
+        ImGui::SetTooltip("Virtual light size for penumbra estimation.\n"
+                          "Larger values produce softer, wider penumbras.\n"
+                          "(Only used when PCSS is enabled)");
+    ImGui::EndDisabled();
+
+    ImGui::Spacing();
 
     float panelW = ImGui::GetContentRegionAvail().x;
     ImTextureID texId = static_cast<ImTextureID>(shadowMap.depthTexture());
