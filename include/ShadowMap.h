@@ -74,6 +74,6 @@ class ShadowMap
 
     glm::mat4 lightSpaceMat_{1.0f};
     std::shared_ptr<Shader> shader_;
-    float lightSize_ = 4.0f;
+    float lightSize_ = 40.0f;
     bool usePCSS_ = true;
 };

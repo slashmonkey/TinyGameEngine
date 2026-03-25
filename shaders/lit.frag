@@ -166,13 +166,19 @@ float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir)
         return pcfShadow(projCoords.xy, currentDepth, bias);
 
     // PCSS path
-    float searchWidth = lightSize;
+    // searchWidth must scale with receiver depth so we look in a wide enough
+    // region to catch far-away blockers (e.g. the robot's head shadow).
+    float searchWidth = lightSize * currentDepth;
     float avgBlockerDepth = findBlockerDepth(projCoords.xy, currentDepth, bias, searchWidth);
 
     if (avgBlockerDepth < 0.0)
         return 0.0; // no blockers found — fully lit
 
+    // Classic PCSS penumbra: ratio of (receiver - blocker) / blocker * light size.
+    // This correctly gives a wide penumbra when the blocker is far from the receiver
+    // (e.g. head shadow) and a sharp one when it's close (e.g. foot shadow).
     float penumbraWidth = (currentDepth - avgBlockerDepth) / avgBlockerDepth * lightSize;
+    penumbraWidth = max(penumbraWidth, 1.0);
 
     return pcfFilter(projCoords.xy, currentDepth, bias, penumbraWidth);
 }

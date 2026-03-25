@@ -207,13 +207,15 @@ float ShadowCalculation(vec4 fragPosLS, vec3 norm, vec3 lightDir)
     if (usePCSS == 0)
         return pcfShadow(projCoords.xy, currentDepth, bias);
 
-    float searchWidth = lightSize;
+    // PCSS path
+    float searchWidth = lightSize * currentDepth;
     float avgBlockerDepth = findBlockerDepth(projCoords.xy, currentDepth, bias, searchWidth);
 
     if (avgBlockerDepth < 0.0)
         return 0.0;
 
     float penumbraWidth = (currentDepth - avgBlockerDepth) / avgBlockerDepth * lightSize;
+    penumbraWidth = max(penumbraWidth, 1.0);
 
     return pcfFilter(projCoords.xy, currentDepth, bias, penumbraWidth);
 }

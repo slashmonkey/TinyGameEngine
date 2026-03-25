@@ -90,10 +90,11 @@ void World::loadDemoScene()
     pbrCube->setMaterial(std::make_shared<PBRMaterial>(glm::vec3(0.5f, 0.0f, 0.0f), 0.8f, 0.2f, 1.0f));
     addObject(pbrCube);
 
-    addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.2f, -1.0f, -0.3f), // direction
+    // Make the directional light much brighter so its shadow creates a deeper contrast
+    addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.3f, -0.8f, -1.0f),
                                                 glm::vec3(0.05f, 0.05f, 0.05f), // ambient
-                                                glm::vec3(0.4f, 0.4f, 0.4f), // diffuse
-                                                glm::vec3(0.5f, 0.5f, 0.5f) // specular
+                                                glm::vec3(0.8f, 0.8f, 0.8f), // diffuse (was 0.4)
+                                                glm::vec3(0.9f, 0.9f, 0.9f) // specular (was 0.5)
                                                 ));
 
     // Helper: add a point light AND a matching lamp-cube in one call.
@@ -103,28 +104,27 @@ void World::loadDemoScene()
         addLight(std::move(pl)); // lighting source
     };
 
-    addPointLight(std::make_shared<PointLight>(glm::vec3(1.2f, 1.0f, 2.0f),
-                                               glm::vec3(0.05f, 0.05f, 0.05f),
-                                               glm::vec3(0.8f, 0.8f, 0.8f),
-                                               glm::vec3(1.0f, 1.0f, 1.0f)));
+    // Dimmer environmental point lights so they don't wash out the directional shadow
+    addPointLight(std::make_shared<PointLight>(
+        glm::vec3(1.2f, 1.0f, 2.0f), glm::vec3(0.05f), glm::vec3(0.3f, 0.3f, 0.3f), glm::vec3(0.4f, 0.4f, 0.4f)));
 
     // Red-orange point light
     addPointLight(std::make_shared<PointLight>(glm::vec3(-3.0f, 1.5f, 1.0f),
                                                glm::vec3(0.05f, 0.01f, 0.01f),
-                                               glm::vec3(1.0f, 0.30f, 0.05f),
-                                               glm::vec3(1.0f, 0.40f, 0.10f)));
+                                               glm::vec3(0.4f, 0.12f, 0.02f),
+                                               glm::vec3(0.4f, 0.16f, 0.04f)));
 
     // Cyan-blue point light
     addPointLight(std::make_shared<PointLight>(glm::vec3(0.0f, 2.0f, -3.0f),
                                                glm::vec3(0.01f, 0.03f, 0.05f),
-                                               glm::vec3(0.05f, 0.60f, 1.0f),
-                                               glm::vec3(0.10f, 0.70f, 1.0f)));
+                                               glm::vec3(0.02f, 0.24f, 0.4f),
+                                               glm::vec3(0.04f, 0.28f, 0.4f)));
 
     // Purple-violet point light
     addPointLight(std::make_shared<PointLight>(glm::vec3(4.5f, 1.0f, 1.0f),
                                                glm::vec3(0.02f, 0.01f, 0.05f),
-                                               glm::vec3(0.65f, 0.10f, 1.0f),
-                                               glm::vec3(0.80f, 0.20f, 1.0f)));
+                                               glm::vec3(0.26f, 0.04f, 0.4f),
+                                               glm::vec3(0.32f, 0.08f, 0.4f)));
 
     // ── Mannequin (FBX with texture) ────────────────────────────────
     auto mannequin = std::make_shared<ModelInstance>(
@@ -140,23 +140,9 @@ void World::loadDemoScene()
     roboShiba->scale = glm::vec3(0.016f); // Matches the height of the Mannequin
     addObject(roboShiba);
 
-    // Light for Robo-Shiba (Left/Front)
-    addPointLight(std::make_shared<PointLight>(glm::vec3(-5.5f, 1.2f, 1.5f),
-                                               glm::vec3(0.01f),
-                                               glm::vec3(0.2f, 0.8f, 0.2f), // Bright Green
-                                               glm::vec3(0.2f, 1.0f, 0.2f)));
-
-    // Light for Robo-Shiba (Right/Back)
-    addPointLight(std::make_shared<PointLight>(glm::vec3(-2.8f, 0.8f, -1.8f),
-                                               glm::vec3(0.01f),
-                                               glm::vec3(0.8f, 0.2f, 0.8f), // Magenta
-                                               glm::vec3(1.0f, 0.2f, 1.0f)));
-
-    // Light for Robo-Shiba (Top)
-    addPointLight(std::make_shared<PointLight>(glm::vec3(-4.0f, 3.5f, 0.0f),
-                                               glm::vec3(0.02f),
-                                               glm::vec3(0.9f, 0.9f, 0.7f), // Warm Yellow/White
-                                               glm::vec3(1.0f, 1.0f, 0.8f)));
+    // NOTE: Removed the 3 point lights tightly surrounding the Robo-Shiba.
+    // They were directly illuminating the floor behind the robot, which completely
+    // washed out the directional shadow and made it look pale/invisible.
 }
 
 // ── Per-frame update (input, animation logic) ────────────────────
@@ -186,15 +172,15 @@ glm::mat4 World::computeLightSpaceMatrix() const
         }
     }
 
-    // Place the "light camera" far enough above the scene centre
+    // Place the "light camera" far enough back to cover the scene + long shadow
     glm::vec3 sceneCenter(0.0f, 0.0f, 0.0f);
-    glm::vec3 lightPos = sceneCenter - glm::normalize(lightDir) * 20.0f;
+    glm::vec3 lightPos = sceneCenter - glm::normalize(lightDir) * 30.0f;
 
     glm::mat4 lightView = glm::lookAt(lightPos, sceneCenter, glm::vec3(0.0f, 1.0f, 0.0f));
 
-    // Ortho frustum sized to cover the demo scene comfortably
-    float halfW = 14.0f, halfH = 14.0f;
-    glm::mat4 lightProj = glm::ortho(-halfW, halfW, -halfH, halfH, 1.0f, 60.0f);
+    // Wider ortho frustum to accommodate long grazing-angle shadows
+    float halfW = 20.0f, halfH = 20.0f;
+    glm::mat4 lightProj = glm::ortho(-halfW, halfW, -halfH, halfH, 1.0f, 70.0f);
 
     return lightProj * lightView;
 }
@@ -231,8 +217,15 @@ void World::render()
     float aspect = static_cast<float>(width) / static_cast<float>(height);
     glm::mat4 projection = glm::perspective(glm::radians(camera_.Zoom), aspect, 0.1f, 100.0f);
 
-    RenderContext ctx{view, projection, camera_.Position, lights_, lsm, ShadowMap::TEXTURE_UNIT,
-                      postProcessor_.threshold(), shadowMap_.lightSize(), shadowMap_.usePCSS()};
+    RenderContext ctx{view,
+                      projection,
+                      camera_.Position,
+                      lights_,
+                      lsm,
+                      ShadowMap::TEXTURE_UNIT,
+                      postProcessor_.threshold(),
+                      shadowMap_.lightSize(),
+                      shadowMap_.usePCSS()};
     for (const auto& obj : objects_)
     {
         obj->draw(ctx);
