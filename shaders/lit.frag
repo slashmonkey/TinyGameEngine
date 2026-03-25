@@ -71,16 +71,32 @@ const vec2 poissonDisk[16] = vec2[](vec2(-0.94201624, -0.39906216),
                                     vec2(0.19984126, 0.78641367),
                                     vec2(0.14383161, -0.14100790));
 
+// Per-fragment pseudo-random rotation to break banding artifacts
+float interleavedGradientNoise(vec2 screenPos)
+{
+    vec3 magic = vec3(0.06711056, 0.00583715, 52.9829189);
+    return fract(magic.z * fract(dot(screenPos, magic.xy)));
+}
+
+vec2 rotateSample(vec2 s, float cosA, float sinA)
+{
+    return vec2(s.x * cosA - s.y * sinA, s.x * sinA + s.y * cosA);
+}
+
 // Blocker search — find average depth of occluders within a search region
 float findBlockerDepth(vec2 uv, float receiverDepth, float bias, float searchWidth)
 {
+    float angle = interleavedGradientNoise(gl_FragCoord.xy) * 6.283185;
+    float cosA = cos(angle);
+    float sinA = sin(angle);
+
     float blockerSum = 0.0;
     int blockerCount = 0;
     vec2 texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
 
     for (int i = 0; i < POISSON_COUNT; ++i)
     {
-        vec2 offset = poissonDisk[i] * searchWidth * texelSize;
+        vec2 offset = rotateSample(poissonDisk[i], cosA, sinA) * searchWidth * texelSize;
         float sampleDepth = texture(shadowMap, uv + offset).r;
         if (receiverDepth - bias > sampleDepth)
         {
@@ -98,12 +114,16 @@ float findBlockerDepth(vec2 uv, float receiverDepth, float bias, float searchWid
 // Variable-width PCF (used by PCSS)
 float pcfFilter(vec2 uv, float receiverDepth, float bias, float filterRadius)
 {
+    float angle = interleavedGradientNoise(gl_FragCoord.xy) * 6.283185;
+    float cosA = cos(angle);
+    float sinA = sin(angle);
+
     float shadow = 0.0;
     vec2 texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
 
     for (int i = 0; i < POISSON_COUNT; ++i)
     {
-        vec2 offset = poissonDisk[i] * filterRadius * texelSize;
+        vec2 offset = rotateSample(poissonDisk[i], cosA, sinA) * filterRadius * texelSize;
         float sampleDepth = texture(shadowMap, uv + offset).r;
         shadow += (receiverDepth - bias > sampleDepth) ? 1.0 : 0.0;
     }

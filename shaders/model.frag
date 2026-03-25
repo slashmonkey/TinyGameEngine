@@ -74,15 +74,30 @@ const vec2 poissonDisk[16] = vec2[](
     vec2( 0.14383161, -0.14100790)
 );
 
+float interleavedGradientNoise(vec2 screenPos)
+{
+    vec3 magic = vec3(0.06711056, 0.00583715, 52.9829189);
+    return fract(magic.z * fract(dot(screenPos, magic.xy)));
+}
+
+vec2 rotateSample(vec2 s, float cosA, float sinA)
+{
+    return vec2(s.x * cosA - s.y * sinA, s.x * sinA + s.y * cosA);
+}
+
 float findBlockerDepth(vec2 uv, float receiverDepth, float bias, float searchWidth)
 {
+    float angle = interleavedGradientNoise(gl_FragCoord.xy) * 6.283185;
+    float cosA = cos(angle);
+    float sinA = sin(angle);
+
     float blockerSum = 0.0;
     int   blockerCount = 0;
     vec2  texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
 
     for (int i = 0; i < POISSON_COUNT; ++i)
     {
-        vec2  offset = poissonDisk[i] * searchWidth * texelSize;
+        vec2  offset = rotateSample(poissonDisk[i], cosA, sinA) * searchWidth * texelSize;
         float sampleDepth = texture(shadowMap, uv + offset).r;
         if (receiverDepth - bias > sampleDepth)
         {
@@ -99,12 +114,16 @@ float findBlockerDepth(vec2 uv, float receiverDepth, float bias, float searchWid
 
 float pcfFilter(vec2 uv, float receiverDepth, float bias, float filterRadius)
 {
+    float angle = interleavedGradientNoise(gl_FragCoord.xy) * 6.283185;
+    float cosA = cos(angle);
+    float sinA = sin(angle);
+
     float shadow = 0.0;
     vec2  texelSize = 1.0 / vec2(textureSize(shadowMap, 0));
 
     for (int i = 0; i < POISSON_COUNT; ++i)
     {
-        vec2  offset = poissonDisk[i] * filterRadius * texelSize;
+        vec2  offset = rotateSample(poissonDisk[i], cosA, sinA) * filterRadius * texelSize;
         float sampleDepth = texture(shadowMap, uv + offset).r;
         shadow += (receiverDepth - bias > sampleDepth) ? 1.0 : 0.0;
     }
