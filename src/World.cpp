@@ -14,12 +14,19 @@
 #include "PBRCube.h"
 #include "PBRModelInstance.h"
 #include "PBRSphere.h"
+#include "Skybox.h"
 
 World::World(Window& window)
     : window_(window)
     , camera_(glm::vec3(0.0f, 1.5f, 5.0f))
     , input_(camera_, 1280.0f, 720.0f)
     , postProcessor_(1280, 720, /*threshold=*/1.0f, /*iterations=*/6, /*strength=*/0.3f)
+    , skybox_({"assets/sky_39_2k/sky_39_cubemap_2k/px.png",
+               "assets/sky_39_2k/sky_39_cubemap_2k/nx.png",
+               "assets/sky_39_2k/sky_39_cubemap_2k/py.png",
+               "assets/sky_39_2k/sky_39_cubemap_2k/ny.png",
+               "assets/sky_39_2k/sky_39_cubemap_2k/pz.png",
+               "assets/sky_39_2k/sky_39_cubemap_2k/nz.png"})
 {
     // Wire up window events to input handler
     window_.setEventCallback(
@@ -237,6 +244,11 @@ void World::render()
     {
         obj->draw(ctx);
     }
+
+    // ── Skybox (drawn last, only fills pixels with depth = 1.0) ─────────
+    // Strip translation from the view matrix so the skybox appears infinitely far
+    glm::mat4 skyboxView = glm::mat4(glm::mat3(view));
+    skybox_.draw(skyboxView, projection);
 
     // ── Pass 3: Bloom extract + blur + composite to screen ────────────
     postProcessor_.render();

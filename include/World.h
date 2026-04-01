@@ -10,6 +10,7 @@
 #include "Input.h"
 #include "Light.h"
 #include "PostProcessor.h"
+#include "Skybox.h"
 #include "ShadowMap.h"
 #include "Window.h"
 
@@ -57,6 +58,7 @@ class World
     ShadowMap shadowMap_;
     PostProcessor postProcessor_;
     DebugUI debugUI_;
+    Skybox skybox_;
 
     std::vector<std::shared_ptr<Drawable>> objects_;
     std::vector<std::shared_ptr<Light>> lights_;
