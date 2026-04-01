@@ -13,6 +13,7 @@
 #include "ModelInstance.h"
 #include "PBRCube.h"
 #include "PBRModelInstance.h"
+#include "PBRSphere.h"
 
 World::World(Window& window)
     : window_(window)
@@ -89,6 +90,12 @@ void World::loadDemoScene()
     pbrCube->position = glm::vec3(2.0f, 0.6f, 0.0f);
     pbrCube->setMaterial(std::make_shared<PBRMaterial>(glm::vec3(0.5f, 0.0f, 0.0f), 0.8f, 0.2f, 1.0f));
     addObject(pbrCube);
+
+    // 4. PBR sphere with rusted-iron textures
+    auto ironSphere = std::make_shared<PBRSphere>("assets/rustediron");
+    ironSphere->position = glm::vec3(0.0f, 1.0f, -3.0f);
+    ironSphere->scale = glm::vec3(1.0f);
+    addObject(ironSphere);
 
     // Make the directional light much brighter so its shadow creates a deeper contrast
     addLight(std::make_shared<DirectionalLight>(glm::vec3(-0.3f, -0.8f, -1.0f),

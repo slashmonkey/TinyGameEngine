@@ -47,6 +47,7 @@ set(SOURCES
     src/Model.cpp
     src/ModelInstance.cpp
     src/PBRModelInstance.cpp
+    src/PBRSphere.cpp
     src/ShadowMap.cpp
     src/LampCube.cpp
     src/DebugUI.cpp
