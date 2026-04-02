@@ -154,6 +154,14 @@ void World::loadDemoScene()
     roboShiba->scale = glm::vec3(0.016f); // Matches the height of the Mannequin
     addObject(roboShiba);
 
+    // ── Material Ball (glTF, packed ORM textures) ─────────────────────
+    auto matBall = std::make_shared<PBRModelInstance>("assets/material_ball_in_3d-coat/scene.gltf",
+                                                      "assets/material_ball_in_3d-coat/textures",
+                                                      /*packedORM=*/true);
+    matBall->position = glm::vec3(2.0f, 0.8f, 1.0f);
+    matBall->scale = glm::vec3(0.1f);
+    addObject(matBall);
+
     // NOTE: Removed the 3 point lights tightly surrounding the Robo-Shiba.
     // They were directly illuminating the floor behind the robot, which completely
     // washed out the directional shadow and made it look pale/invisible.
@@ -239,7 +247,10 @@ void World::render()
                       ShadowMap::TEXTURE_UNIT,
                       postProcessor_.threshold(),
                       shadowMap_.lightSize(),
-                      shadowMap_.usePCSS()};
+                      shadowMap_.usePCSS(),
+                      skybox_.irradianceMap(),
+                      skybox_.prefilteredMap(),
+                      skybox_.brdfLUT()};
     for (const auto& obj : objects_)
     {
         obj->draw(ctx);

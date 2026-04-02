@@ -66,6 +66,12 @@ void Model::drawDepth(const Shader& depthShader) const
         mesh.draw(GL_TRIANGLES);
 }
 
+void Model::drawGeometryOnly() const
+{
+    for (const auto& mesh : meshes_)
+        mesh.draw(GL_TRIANGLES);
+}
+
 void Model::loadModel(const std::string& path)
 {
     Assimp::Importer importer;

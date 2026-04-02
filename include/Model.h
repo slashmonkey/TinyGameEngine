@@ -17,6 +17,9 @@ class Model
     void draw(const Shader& shader) const;
     // Draw all meshes using an already-bound depth shader (shadow pass).
     void drawDepth(const Shader& depthShader) const;
+    // Draw geometry only — does NOT bind any Assimp-loaded textures.
+    // Use when the caller manages texture bindings externally (e.g. PBR).
+    void drawGeometryOnly() const;
 
   private:
     std::vector<Mesh> meshes_;

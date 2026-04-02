@@ -122,6 +122,7 @@ void PBRSphere::draw(const RenderContext& ctx) const
     shader_->setMat4("view", ctx.view);
     shader_->setMat4("projection", ctx.projection);
     shader_->setVec3("viewPos", ctx.viewPos);
+    shader_->setBool("packedMetallicRoughness", false);
 
     // Bind PBR texture maps
     glActiveTexture(GL_TEXTURE0);
@@ -147,6 +148,24 @@ void PBRSphere::draw(const RenderContext& ctx) const
     glActiveTexture(GL_TEXTURE5);
     glBindTexture(GL_TEXTURE_2D, emissiveMap_);
     shader_->setInt("emissiveMap", 5);
+
+    // IBL maps (units 6, 7, 8)
+    bool hasIBL = (ctx.iblIrradiance != 0 && ctx.iblPrefilter != 0 && ctx.iblBrdfLUT != 0);
+    shader_->setBool("useIBL", hasIBL);
+    if (hasIBL)
+    {
+        glActiveTexture(GL_TEXTURE6);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, ctx.iblIrradiance);
+        shader_->setInt("irradianceMap", 6);
+
+        glActiveTexture(GL_TEXTURE7);
+        glBindTexture(GL_TEXTURE_CUBE_MAP, ctx.iblPrefilter);
+        shader_->setInt("prefilterMap", 7);
+
+        glActiveTexture(GL_TEXTURE8);
+        glBindTexture(GL_TEXTURE_2D, ctx.iblBrdfLUT);
+        shader_->setInt("brdfLUT", 8);
+    }
 
     // Shadow mapping
     shader_->setMat4("lightSpaceMatrix", ctx.lightSpaceMatrix);

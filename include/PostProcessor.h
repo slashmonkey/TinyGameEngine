@@ -28,7 +28,7 @@ class PostProcessor
                            int height,
                            float bloomThreshold = 1.0f,
                            int   blurIterations = 10,
-                           float bloomStrength  = 0.8f);
+                           float bloomStrength = 0.8f);
     ~PostProcessor();
 
     PostProcessor(const PostProcessor&) = delete;
@@ -60,9 +60,9 @@ class PostProcessor
 
     // ── HDR MRT framebuffer ──────────────────────────────────────────
     GLuint hdrFBO_ = 0;
-    GLuint hdrColorTex_  = 0;   // attachment 0 – full scene HDR
+    GLuint hdrColorTex_ = 0;   // attachment 0 – full scene HDR
     GLuint hdrBrightTex_ = 0;   // attachment 1 – bright pixels (pre-blur)
-    GLuint hdrDepthRBO_  = 0;   // renderbuffer for depth
+    GLuint hdrDepthRBO_ = 0;   // renderbuffer for depth
 
     // ── Ping-pong blur FBOs ──────────────────────────────────────────
     GLuint blurFBO_[2] = {0, 0};
@@ -77,10 +77,10 @@ class PostProcessor
     Shader compositeShader_;
 
     // ── Config ───────────────────────────────────────────────────────
-    int   width_           = 0;
-    int   height_          = 0;
-    float bloomThreshold_  = 1.0f;
-    int   blurIterations_  = 10;
-    float bloomStrength_   = 0.8f;
-    bool  enabled_         = true;
+    int width_ = 0;
+    int height_ = 0;
+    float bloomThreshold_ = 1.0f;
+    int blurIterations_ = 10;
+    float bloomStrength_ = 0.8f;
+    bool enabled_ = true;
 };

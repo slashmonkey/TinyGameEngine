@@ -162,7 +162,7 @@ void PostProcessor::render()
     // ── Step 1: Gaussian blur (ping-pong) ─────────────────────────────
     // Start from the bright-extract texture; alternate horizontal/vertical.
     bool horizontal = true;
-    bool firstPass  = true;
+    bool firstPass = true;
 
     blurShader_.use();
     blurShader_.setInt("image", 0);
@@ -184,7 +184,7 @@ void PostProcessor::render()
         glDrawArrays(GL_TRIANGLES, 0, 6);
 
         horizontal = !horizontal;
-        firstPass  = false;
+        firstPass = false;
     }
 
     // ── Step 2: Composite (HDR colour + blurred bloom → screen) ──────
@@ -220,7 +220,7 @@ void PostProcessor::render()
 
 void PostProcessor::resize(int width, int height)
 {
-    width_  = width;
+    width_ = width;
     height_ = height;
     cleanup();
     initHDRFBO(width, height);

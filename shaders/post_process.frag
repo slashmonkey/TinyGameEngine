@@ -13,7 +13,7 @@ const float GAMMA = 2.2;
 void main()
 {
 
-    vec3 hdrColor  = texture(hdrScene,  TexCoords).rgb;
+    vec3 hdrColor = texture(hdrScene, TexCoords).rgb;
     vec3 bloomColor = texture(bloomBlur, TexCoords).rgb;
 
     // Additive bloom composite

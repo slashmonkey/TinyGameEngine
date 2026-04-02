@@ -7,14 +7,15 @@
 
 #include "Shader.h"
 
-// ── Skybox ─────────────────────────────────────────────────────────────────
-// Renders a cube-mapped skybox.  Must be drawn LAST in the scene pass
-// (or with depth write disabled) so it fills only empty pixels.
+// ── Skybox + IBL ────────────────────────────────────────────────────────────
+// Renders a cube-mapped skybox and bakes three IBL maps at construction time:
 //
-// Cubemap face order expected (GL convention):
-//   0 = +X (right)   1 = -X (left)
-//   2 = +Y (top)     3 = -Y (bottom)
-//   4 = +Z (front)   5 = -Z (back)
+//   irradianceMap()   – 32×32 diffuse convolution  (samplerCube)
+//   prefilteredMap()  – 128×128 × 5 mips specular  (samplerCube)
+//   brdfLUT()         – 512×512 split-sum table     (sampler2D)
+//
+// Cubemap face order (GL convention):
+//   0 = +X   1 = -X   2 = +Y   3 = -Y   4 = +Z   5 = -Z
 class Skybox
 {
   public:
@@ -25,18 +26,31 @@ class Skybox
     Skybox(const Skybox&) = delete;
     Skybox& operator=(const Skybox&) = delete;
 
-    // Draw the skybox.  Pass the view matrix WITHOUT translation (strip the
-    // translation column) and the normal projection matrix.
+    // Strip translation from view before calling (glm::mat4(glm::mat3(view))).
     void draw(const glm::mat4& view, const glm::mat4& projection) const;
 
     GLuint cubemapID() const { return cubemapID_; }
+    GLuint irradianceMap() const { return irradianceMap_; }
+    GLuint prefilteredMap() const { return prefilteredMap_; }
+    GLuint brdfLUT() const { return brdfLUT_; }
 
   private:
     GLuint cubemapID_ = 0;
-    GLuint vao_       = 0;
-    GLuint vbo_       = 0;
-    Shader shader_;
+
+    GLuint irradianceMap_ = 0;
+    GLuint prefilteredMap_ = 0;
+    GLuint brdfLUT_ = 0;
+
+    GLuint vao_ = 0;
+    GLuint vbo_ = 0;
+
+    Shader skyboxShader_;
 
     void initGeometry();
+    void bakeIBL();
+
     static GLuint loadCubemap(const std::vector<std::string>& faces);
+    static void renderCube(GLuint vao);
+    static void createCubeVAO(GLuint& vao, GLuint& vbo);
+    static void createQuadVAO(GLuint& vao, GLuint& vbo);
 };
