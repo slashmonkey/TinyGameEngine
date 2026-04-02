@@ -1,5 +1,5 @@
-#include "Window.h"
-#include "World.h"
+#include "core/Window.h"
+#include "scene/World.h"
 
 constexpr unsigned int SCR_WIDTH = 1280;
 constexpr unsigned int SCR_HEIGHT = 720;

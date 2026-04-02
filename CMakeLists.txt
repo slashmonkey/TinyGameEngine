@@ -26,33 +26,37 @@ FetchContent_MakeAvailable(assimp)
 set(SOURCES
     main.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/glad.c
-    src/Window.cpp
-    src/Shader.cpp
-    src/Camera.cpp
-    src/VAO.cpp
-    src/VBO.cpp
-    src/Mesh.cpp
-    src/Cube.cpp
-    src/LitCube.cpp
-    src/PBRCube.cpp
-    src/PBRMaterial.cpp
-    src/Light.cpp
-    src/Drawable.cpp
-    src/World.cpp
-    src/ResourceManager.cpp
-    src/Grid.cpp
-    src/Input.cpp
-    src/EBO.cpp
-    src/Texture.cpp
-    src/Model.cpp
-    src/ModelInstance.cpp
-    src/PBRModelInstance.cpp
-    src/PBRSphere.cpp
-    src/Skybox.cpp
-    src/ShadowMap.cpp
-    src/LampCube.cpp
-    src/DebugUI.cpp
-    src/PostProcessor.cpp
+    # ── core ────────────────────────────────────────────────────
+    src/core/Window.cpp
+    src/core/Input.cpp
+    src/core/ResourceManager.cpp
+    # ── render ──────────────────────────────────────────────────
+    src/render/Shader.cpp
+    src/render/VAO.cpp
+    src/render/VBO.cpp
+    src/render/EBO.cpp
+    src/render/Texture.cpp
+    src/render/Mesh.cpp
+    src/render/ShadowMap.cpp
+    src/render/PostProcessor.cpp
+    src/render/PBRMaterial.cpp
+    # ── scene ───────────────────────────────────────────────────
+    src/scene/Camera.cpp
+    src/scene/Drawable.cpp
+    src/scene/Light.cpp
+    src/scene/Grid.cpp
+    src/scene/World.cpp
+    src/scene/Skybox.cpp
+    src/scene/Cube.cpp
+    src/scene/LitCube.cpp
+    src/scene/PBRCube.cpp
+    src/scene/LampCube.cpp
+    src/scene/PBRSphere.cpp
+    src/scene/Model.cpp
+    src/scene/ModelInstance.cpp
+    src/scene/PBRModelInstance.cpp
+    # ── ui ──────────────────────────────────────────────────────
+    src/ui/DebugUI.cpp
     # ── ImGui (vendored) ────────────────────────────────────────
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/include/imgui/imgui_draw.cpp
