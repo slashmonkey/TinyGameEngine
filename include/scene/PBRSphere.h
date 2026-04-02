@@ -5,7 +5,7 @@
 
 #include "scene/Drawable.h"
 #include "render/Mesh.h"
-#include "render/Shader.h"
+#include "render/PBRTextureMaterial.h"
 
 class PBRSphere : public Drawable
 {
@@ -19,23 +19,16 @@ class PBRSphere : public Drawable
     void draw(const RenderContext& ctx) const override;
     void drawDepth(const Shader& depthShader) const override;
 
+    // Allow swapping the material at runtime
+    void setMaterial(std::shared_ptr<PBRTextureMaterial> mat) { material_ = std::move(mat); }
+
   private:
     std::shared_ptr<Mesh> mesh_;
-    std::shared_ptr<Shader> shader_;
-
-    unsigned int albedoMap_ = 0;
-    unsigned int normalMap_ = 0;
-    unsigned int metallicMap_ = 0;
-    unsigned int roughnessMap_ = 0;
-    unsigned int aoMap_ = 0;
-    unsigned int emissiveMap_ = 0;
+    std::shared_ptr<PBRTextureMaterial> material_;
 
     /// Generate a UV sphere mesh with the given subdivision level.
     static std::shared_ptr<Mesh> generateSphere(int stacks, int sectors);
 
-    /// Create a 1×1 solid-color texture (used as fallback for missing maps).
-    static unsigned int createSolidTexture(unsigned char r, unsigned char g, unsigned char b);
-
     /// Load a texture, returning a fallback if the file doesn't exist.
-    unsigned int loadTextureOrFallback(const std::string& path, unsigned int fallback) const;
+    static unsigned int loadTextureOrFallback(const std::string& path, unsigned int fallback);
 };

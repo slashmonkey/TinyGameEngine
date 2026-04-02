@@ -40,6 +40,7 @@ set(SOURCES
     src/render/ShadowMap.cpp
     src/render/PostProcessor.cpp
     src/render/PBRMaterial.cpp
+    src/render/PBRTextureMaterial.cpp
     # ── scene ───────────────────────────────────────────────────
     src/scene/Camera.cpp
     src/scene/Drawable.cpp
