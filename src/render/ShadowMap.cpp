@@ -3,8 +3,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <stdexcept>
 
-#include "scene/Drawable.h"
 #include "core/ResourceManager.h"
+
+#include "scene/Drawable.h"
 
 ShadowMap::ShadowMap()
 {

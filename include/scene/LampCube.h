@@ -2,10 +2,10 @@
 
 #include <memory>
 
-#include "scene/Drawable.h"
-#include "scene/Light.h"
 #include "render/Mesh.h"
 #include "render/Shader.h"
+#include "scene/Drawable.h"
+#include "scene/Light.h"
 
 class LampCube : public Drawable
 {

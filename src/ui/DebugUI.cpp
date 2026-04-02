@@ -11,11 +11,11 @@
 #include <imgui_impl_opengl3.h>
 #include <string>
 
+#include "render/PostProcessor.h"
+#include "render/ShadowMap.h"
 #include "scene/Camera.h"
 #include "scene/Drawable.h"
 #include "scene/Light.h"
-#include "render/PostProcessor.h"
-#include "render/ShadowMap.h"
 
 void DebugUI::init(GLFWwindow* window)
 {

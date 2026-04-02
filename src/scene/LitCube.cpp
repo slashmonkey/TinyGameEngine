@@ -2,8 +2,9 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "scene/Light.h"
 #include "core/ResourceManager.h"
+
+#include "scene/Light.h"
 
 // clang-format off
 static const float cubeVerts[] = {

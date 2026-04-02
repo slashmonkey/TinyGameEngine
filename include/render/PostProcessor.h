@@ -27,7 +27,7 @@ class PostProcessor
     explicit PostProcessor(int width,
                            int height,
                            float bloomThreshold = 1.0f,
-                           int   blurIterations = 10,
+                           int blurIterations = 10,
                            float bloomStrength = 0.8f);
     ~PostProcessor();
 
@@ -41,16 +41,34 @@ class PostProcessor
     void render();
 
     // Runtime tweaks (accessible from DebugUI)
-    float& threshold()      { return bloomThreshold_; }
-    int&   iterations()     { return blurIterations_; }
-    float& strength()       { return bloomStrength_; }
-    bool&  enabled()        { return enabled_; }
+    float& threshold()
+    {
+        return bloomThreshold_;
+    }
+    int& iterations()
+    {
+        return blurIterations_;
+    }
+    float& strength()
+    {
+        return bloomStrength_;
+    }
+    bool& enabled()
+    {
+        return enabled_;
+    }
 
     // Resize (called on window resize)
     void resize(int width, int height);
 
-    int width() const { return width_; }
-    int height() const { return height_; }
+    int width() const
+    {
+        return width_;
+    }
+    int height() const
+    {
+        return height_;
+    }
 
   private:
     void initHDRFBO(int width, int height);
@@ -60,9 +78,9 @@ class PostProcessor
 
     // ── HDR MRT framebuffer ──────────────────────────────────────────
     GLuint hdrFBO_ = 0;
-    GLuint hdrColorTex_ = 0;   // attachment 0 – full scene HDR
-    GLuint hdrBrightTex_ = 0;   // attachment 1 – bright pixels (pre-blur)
-    GLuint hdrDepthRBO_ = 0;   // renderbuffer for depth
+    GLuint hdrColorTex_ = 0; // attachment 0 – full scene HDR
+    GLuint hdrBrightTex_ = 0; // attachment 1 – bright pixels (pre-blur)
+    GLuint hdrDepthRBO_ = 0; // renderbuffer for depth
 
     // ── Ping-pong blur FBOs ──────────────────────────────────────────
     GLuint blurFBO_[2] = {0, 0};

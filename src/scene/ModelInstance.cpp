@@ -2,8 +2,9 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "scene/Light.h"
 #include "core/ResourceManager.h"
+
+#include "scene/Light.h"
 
 ModelInstance::ModelInstance(const std::string& modelPath)
 {

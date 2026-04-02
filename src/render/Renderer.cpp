@@ -1,10 +1,11 @@
 #include "render/Renderer.h"
+
+#include <GLFW/glfw3.h>
+#include <glm/gtc/matrix_transform.hpp>
+
+#include "scene/Light.h"
 #include "scene/Scene.h"
 #include "ui/DebugUI.h"
-#include "scene/Light.h"
-
-#include <glm/gtc/matrix_transform.hpp>
-#include <GLFW/glfw3.h>
 
 Renderer::Renderer(Window& window)
     : window_(window)
@@ -81,7 +82,7 @@ void Renderer::render(Scene& scene, DebugUI* debugUI, float dt)
                       scene.skybox.irradianceMap(),
                       scene.skybox.prefilteredMap(),
                       scene.skybox.brdfLUT()};
-    
+
     for (const auto& obj : scene.objects)
     {
         obj->draw(ctx);

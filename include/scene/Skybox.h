@@ -29,10 +29,22 @@ class Skybox
     // Strip translation from view before calling (glm::mat4(glm::mat3(view))).
     void draw(const glm::mat4& view, const glm::mat4& projection) const;
 
-    GLuint cubemapID() const { return cubemapID_; }
-    GLuint irradianceMap() const { return irradianceMap_; }
-    GLuint prefilteredMap() const { return prefilteredMap_; }
-    GLuint brdfLUT() const { return brdfLUT_; }
+    GLuint cubemapID() const
+    {
+        return cubemapID_;
+    }
+    GLuint irradianceMap() const
+    {
+        return irradianceMap_;
+    }
+    GLuint prefilteredMap() const
+    {
+        return prefilteredMap_;
+    }
+    GLuint brdfLUT() const
+    {
+        return brdfLUT_;
+    }
 
   private:
     GLuint cubemapID_ = 0;

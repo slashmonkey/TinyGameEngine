@@ -43,18 +43,24 @@ class PBRTextureMaterial
     void bind(const RenderContext& ctx, const glm::mat4& model) const;
 
     // Access the underlying shader (e.g. for depth-pass uniform upload).
-    const Shader& shader() const { return *shader_; }
-    std::shared_ptr<Shader> shaderPtr() const { return shader_; }
+    const Shader& shader() const
+    {
+        return *shader_;
+    }
+    std::shared_ptr<Shader> shaderPtr() const
+    {
+        return shader_;
+    }
 
   private:
     std::shared_ptr<Shader> shader_;
 
-    unsigned int albedoMap_    = 0;
-    unsigned int normalMap_    = 0;
-    unsigned int metallicMap_  = 0; // also ORM when packedORM_==true
+    unsigned int albedoMap_ = 0;
+    unsigned int normalMap_ = 0;
+    unsigned int metallicMap_ = 0; // also ORM when packedORM_==true
     unsigned int roughnessMap_ = 0;
-    unsigned int aoMap_        = 0;
-    unsigned int emissiveMap_  = 0;
+    unsigned int aoMap_ = 0;
+    unsigned int emissiveMap_ = 0;
 
     bool packedORM_ = false;
 

@@ -27,9 +27,9 @@ struct RenderContext
     bool usePCSS = true;
 
     // IBL (Image-Based Lighting) maps — 0 means IBL not available
-    unsigned int iblIrradiance  = 0; // GL_TEXTURE_CUBE_MAP
-    unsigned int iblPrefilter   = 0; // GL_TEXTURE_CUBE_MAP (mipmapped)
-    unsigned int iblBrdfLUT     = 0; // GL_TEXTURE_2D
+    unsigned int iblIrradiance = 0; // GL_TEXTURE_CUBE_MAP
+    unsigned int iblPrefilter = 0; // GL_TEXTURE_CUBE_MAP (mipmapped)
+    unsigned int iblBrdfLUT = 0; // GL_TEXTURE_2D
 };
 
 class Drawable

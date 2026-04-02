@@ -2,8 +2,9 @@
 
 #include <GLFW/glfw3.h>
 
-#include "scene/Camera.h"
 #include "core/Events.h"
+
+#include "scene/Camera.h"
 
 class Input
 {

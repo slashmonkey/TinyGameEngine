@@ -1,28 +1,19 @@
 #include "render/PostProcessor.h"
 
-#include <glad/glad.h>
-
 #include <cstdio>
+#include <glad/glad.h>
 
 // ── Helpers ───────────────────────────────────────────────────────────────
 // Full-screen quad in NDC (xy) + UV (zw)
 static const float kQuadVerts[] = {
     // positions  // texCoords
-    -1.0f,  1.0f, 0.0f, 1.0f,
-    -1.0f, -1.0f, 0.0f, 0.0f,
-     1.0f, -1.0f, 1.0f, 0.0f,
+    -1.0f, 1.0f, 0.0f, 1.0f, -1.0f, -1.0f, 0.0f, 0.0f, 1.0f, -1.0f, 1.0f, 0.0f,
 
-    -1.0f,  1.0f, 0.0f, 1.0f,
-     1.0f, -1.0f, 1.0f, 0.0f,
-     1.0f,  1.0f, 1.0f, 1.0f,
+    -1.0f, 1.0f, 0.0f, 1.0f, 1.0f,  -1.0f, 1.0f, 0.0f, 1.0f, 1.0f,  1.0f, 1.0f,
 };
 
 // ── Construction / Destruction ────────────────────────────────────────────
-PostProcessor::PostProcessor(int   width,
-                             int   height,
-                             float bloomThreshold,
-                             int   blurIterations,
-                             float bloomStrength)
+PostProcessor::PostProcessor(int width, int height, float bloomThreshold, int blurIterations, float bloomStrength)
     : width_(width)
     , height_(height)
     , bloomThreshold_(bloomThreshold)
@@ -117,10 +108,10 @@ void PostProcessor::initQuad()
     glBufferData(GL_ARRAY_BUFFER, sizeof(kQuadVerts), kQuadVerts, GL_STATIC_DRAW);
     // position (vec2)
     glEnableVertexAttribArray(0);
-    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)0);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*) 0);
     // texCoord (vec2)
     glEnableVertexAttribArray(1);
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*)(2 * sizeof(float)));
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), (void*) (2 * sizeof(float)));
     glBindVertexArray(0);
 }
 
@@ -151,7 +142,7 @@ void PostProcessor::bind()
     const GLfloat bgColor[] = {0.08f, 0.08f, 0.12f, 1.0f};
     glClearBufferfv(GL_COLOR, 0, bgColor);
 
-    // Clear bright-pass colour attachment (1) to pure black! 
+    // Clear bright-pass colour attachment (1) to pure black!
     // This ensures empty background parts do not contribute any base luminance to the bloom.
     const GLfloat black[] = {0.0f, 0.0f, 0.0f, 1.0f};
     glClearBufferfv(GL_COLOR, 1, black);
@@ -176,8 +167,7 @@ void PostProcessor::render()
         blurShader_.setBool("horizontal", horizontal);
 
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D,
-                      firstPass ? hdrBrightTex_ : blurTex_[horizontal ? 0 : 1]);
+        glBindTexture(GL_TEXTURE_2D, firstPass ? hdrBrightTex_ : blurTex_[horizontal ? 0 : 1]);
 
         glDisable(GL_DEPTH_TEST);
         glBindVertexArray(quadVAO_);
@@ -202,9 +192,8 @@ void PostProcessor::render()
 
     // Bind blurred bloom to unit 11
     // If disabled or zero iterations use the unblurred bright texture
-    GLuint bloomTex = (enabled_ && blurIterations_ > 0)
-                          ? blurTex_[!horizontal]   // last written pong buffer
-                          : hdrBrightTex_;
+    GLuint bloomTex = (enabled_ && blurIterations_ > 0) ? blurTex_[!horizontal] // last written pong buffer
+                                                        : hdrBrightTex_;
     glActiveTexture(GL_TEXTURE11);
     glBindTexture(GL_TEXTURE_2D, bloomTex);
     compositeShader_.setInt("bloomBlur", 11);

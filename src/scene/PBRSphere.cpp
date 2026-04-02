@@ -2,12 +2,12 @@
 
 #include <cmath>
 #include <filesystem>
+#include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
 #include <vector>
 
-#include <glm/gtc/matrix_transform.hpp>
-
 #include "core/ResourceManager.h"
+
 #include "render/Texture.h"
 
 // ── Sphere geometry generation ───────────────────────────────────
@@ -85,19 +85,19 @@ PBRSphere::PBRSphere(const std::string& textureDir, int stacks, int sectors)
         ResourceManager::getInstance().loadShader("pbr_model", "shaders/pbr_model.vert", "shaders/pbr_model.frag");
 
     // Load available PBR maps from the texture directory
-    unsigned int albedo    = loadTextureOrFallback(textureDir + "/rustediron2_basecolor.png",
-                                                   PBRTextureMaterial::whiteTex());
-    unsigned int normal    = loadTextureOrFallback(textureDir + "/rustediron2_normal.png",
-                                                   PBRTextureMaterial::flatNormalTex());
-    unsigned int metallic  = loadTextureOrFallback(textureDir + "/rustediron2_metallic.png",
-                                                   PBRTextureMaterial::whiteTex());
-    unsigned int roughness = loadTextureOrFallback(textureDir + "/rustediron2_roughness.png",
-                                                   PBRTextureMaterial::whiteTex());
-    unsigned int ao        = PBRTextureMaterial::whiteTex();     // rustediron set has no AO map
-    unsigned int emissive  = PBRTextureMaterial::blackTex();     // no emissive
+    unsigned int albedo =
+        loadTextureOrFallback(textureDir + "/rustediron2_basecolor.png", PBRTextureMaterial::whiteTex());
+    unsigned int normal =
+        loadTextureOrFallback(textureDir + "/rustediron2_normal.png", PBRTextureMaterial::flatNormalTex());
+    unsigned int metallic =
+        loadTextureOrFallback(textureDir + "/rustediron2_metallic.png", PBRTextureMaterial::whiteTex());
+    unsigned int roughness =
+        loadTextureOrFallback(textureDir + "/rustediron2_roughness.png", PBRTextureMaterial::whiteTex());
+    unsigned int ao = PBRTextureMaterial::whiteTex(); // rustediron set has no AO map
+    unsigned int emissive = PBRTextureMaterial::blackTex(); // no emissive
 
-    material_ = std::make_shared<PBRTextureMaterial>(
-        std::move(shader), albedo, normal, metallic, roughness, ao, emissive);
+    material_ =
+        std::make_shared<PBRTextureMaterial>(std::move(shader), albedo, normal, metallic, roughness, ao, emissive);
 }
 
 // ── Draw ─────────────────────────────────────────────────────────

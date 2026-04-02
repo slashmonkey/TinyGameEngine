@@ -2,8 +2,9 @@
 
 #include <glm/gtc/matrix_transform.hpp>
 
-#include "scene/Light.h"
 #include "core/ResourceManager.h"
+
+#include "scene/Light.h"
 
 // Reusing LitCube vertices (same as normal cube with normals/colors)
 // clang-format off

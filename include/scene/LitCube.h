@@ -2,10 +2,10 @@
 
 #include <memory>
 
-#include "scene/Drawable.h"
 #include "render/Material.h"
 #include "render/Mesh.h"
 #include "render/Shader.h"
+#include "scene/Drawable.h"
 
 class LitCube : public Drawable
 {

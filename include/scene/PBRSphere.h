@@ -3,9 +3,9 @@
 #include <memory>
 #include <string>
 
-#include "scene/Drawable.h"
 #include "render/Mesh.h"
 #include "render/PBRTextureMaterial.h"
+#include "scene/Drawable.h"
 
 class PBRSphere : public Drawable
 {
@@ -20,7 +20,10 @@ class PBRSphere : public Drawable
     void drawDepth(const Shader& depthShader) const override;
 
     // Allow swapping the material at runtime
-    void setMaterial(std::shared_ptr<PBRTextureMaterial> mat) { material_ = std::move(mat); }
+    void setMaterial(std::shared_ptr<PBRTextureMaterial> mat)
+    {
+        material_ = std::move(mat);
+    }
 
   private:
     std::shared_ptr<Mesh> mesh_;

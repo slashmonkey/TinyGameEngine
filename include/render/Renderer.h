@@ -1,16 +1,18 @@
 #pragma once
 
 #include <glm/glm.hpp>
-#include "render/ShadowMap.h"
-#include "render/PostProcessor.h"
+
 #include "core/Window.h"
+
+#include "render/PostProcessor.h"
+#include "render/ShadowMap.h"
 
 class Scene;
 class DebugUI;
 
 class Renderer
 {
-public:
+  public:
     explicit Renderer(Window& window);
     ~Renderer() = default;
 
@@ -18,10 +20,16 @@ public:
     void render(Scene& scene, DebugUI* debugUI, float dt);
 
     // Accessors for UI or external managers
-    ShadowMap& getShadowMap() { return shadowMap_; }
-    PostProcessor& getPostProcessor() { return postProcessor_; }
+    ShadowMap& getShadowMap()
+    {
+        return shadowMap_;
+    }
+    PostProcessor& getPostProcessor()
+    {
+        return postProcessor_;
+    }
 
-private:
+  private:
     Window& window_;
     ShadowMap shadowMap_;
     PostProcessor postProcessor_;

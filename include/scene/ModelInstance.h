@@ -3,9 +3,9 @@
 #include <memory>
 #include <string>
 
+#include "render/Shader.h"
 #include "scene/Drawable.h"
 #include "scene/Model.h"
-#include "render/Shader.h"
 
 class ModelInstance : public Drawable
 {
