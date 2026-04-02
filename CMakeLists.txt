@@ -41,12 +41,13 @@ set(SOURCES
     src/render/PostProcessor.cpp
     src/render/PBRMaterial.cpp
     src/render/PBRTextureMaterial.cpp
+    src/render/Renderer.cpp
     # ── scene ───────────────────────────────────────────────────
+    src/scene/Scene.cpp
     src/scene/Camera.cpp
     src/scene/Drawable.cpp
     src/scene/Light.cpp
     src/scene/Grid.cpp
-    src/scene/World.cpp
     src/scene/Skybox.cpp
     src/scene/Cube.cpp
     src/scene/LitCube.cpp

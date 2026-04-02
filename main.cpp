@@ -1,5 +1,9 @@
 #include "core/Window.h"
-#include "scene/World.h"
+#include "scene/Scene.h"
+#include "render/Renderer.h"
+#include "core/Input.h"
+#include "ui/DebugUI.h"
+#include <GLFW/glfw3.h>
 
 constexpr unsigned int SCR_WIDTH = 1280;
 constexpr unsigned int SCR_HEIGHT = 720;
@@ -7,18 +11,22 @@ constexpr unsigned int SCR_HEIGHT = 720;
 int main()
 {
     Window window(SCR_WIDTH, SCR_HEIGHT, "TinyGameEngine");
-    if (!window.init())
-    {
-        return -1;
-    }
+    if (!window.init()) return -1;
 
     glEnable(GL_DEPTH_TEST);
 
-    // ── Setup the world ────────────────────────────────────────────
-    World world(window);
-    world.loadDemoScene();
+    Scene scene;
+    scene.loadDemoScene();
 
-    // ── Main loop ──────────────────────────────────────────────────
+    Input input(scene.camera, SCR_WIDTH, SCR_HEIGHT);
+    window.setEventCallback([&input](Event& e) { input.onEvent(e); });
+    glfwSetInputMode(window.getGLFWWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    Renderer renderer(window);
+    
+    DebugUI debugUI;
+    debugUI.init(window.getGLFWWindow());
+
     float lastFrame = 0.0f;
 
     while (!window.shouldClose())
@@ -27,12 +35,15 @@ int main()
         float dt = currentFrame - lastFrame;
         lastFrame = currentFrame;
 
-        world.update(dt);
-        world.render();
+        input.processKeyboard(window.getGLFWWindow(), dt);
+        scene.update(dt);
+
+        renderer.render(scene, &debugUI, dt);
 
         window.swapBuffers();
         window.pollEvents();
     }
-
+    
+    debugUI.shutdown();
     return 0;
 }
