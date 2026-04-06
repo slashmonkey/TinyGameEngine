@@ -10,6 +10,7 @@
 #include "scene/PBRCube.h"
 #include "scene/PBRModelInstance.h"
 #include "scene/PBRSphere.h"
+#include "scene/SkinnedModel.h"
 
 Scene::Scene()
     : camera(glm::vec3(0.0f, 1.5f, 5.0f))
@@ -123,8 +124,9 @@ void Scene::loadDemoScene()
                                                glm::vec3(0.32f, 0.08f, 0.4f)));
 
     // ── Mannequin (FBX with texture) ────────────────────────────────
-    auto mannequin = std::make_shared<ModelInstance>(
-        "assets/KayKit_Character_Animations/Mannequin Character/characters/Mannequin_Medium.fbx");
+    auto mannequin = std::make_shared<SkinnedModel>(
+        "assets/KayKit_Character_Animations/Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb");
+    mannequin->setTexture("assets/KayKit_Character_Animations/Mannequin Character/Textures/mannequin_texture.png");
     mannequin->position = glm::vec3(4.0f, 0.0f, 0.0f); // right of the cubes
     mannequin->scale = glm::vec3(1.0f); // FBX is already in metres
     addObject(mannequin);

@@ -4,12 +4,18 @@
 
 #include "core/ResourceManager.h"
 
+#include "render/Texture.h"
 #include "scene/Light.h"
 
 ModelInstance::ModelInstance(const std::string& modelPath)
 {
     model_ = std::make_unique<Model>(modelPath);
     shader_ = ResourceManager::getInstance().loadShader("model", "shaders/model.vert", "shaders/model.frag");
+}
+
+void ModelInstance::setTexture(const std::string& texturePath)
+{
+    diffuseTex_ = loadTextureFromFile(texturePath);
 }
 
 void ModelInstance::draw(const RenderContext& ctx) const
@@ -49,7 +55,19 @@ void ModelInstance::draw(const RenderContext& ctx) const
     shader_->setInt("numPointLights", pointIdx);
     shader_->setFloat("bloomThreshold", ctx.bloomThreshold);
 
-    model_->draw(*shader_);
+    if (diffuseTex_ != 0)
+    {
+        glActiveTexture(GL_TEXTURE0);
+        shader_->setInt("texture_diffuse1", 0);
+        glBindTexture(GL_TEXTURE_2D, diffuseTex_);
+        shader_->setBool("hasTexture", true);
+        model_->drawGeometryOnly();
+        glActiveTexture(GL_TEXTURE0);
+    }
+    else
+    {
+        model_->draw(*shader_);
+    }
 }
 
 void ModelInstance::drawDepth(const Shader& depthShader) const

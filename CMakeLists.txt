@@ -57,6 +57,7 @@ set(SOURCES
     src/scene/Model.cpp
     src/scene/ModelInstance.cpp
     src/scene/PBRModelInstance.cpp
+    src/scene/SkinnedModel.cpp
     # ── ui ──────────────────────────────────────────────────────
     src/ui/DebugUI.cpp
     # ── ImGui (vendored) ────────────────────────────────────────

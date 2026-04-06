@@ -14,9 +14,10 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 - [x] **Material System:** Decoupled surface properties (colors, shininess) from geometry using a dedicated `Material` class.
 - [x] **Texture Support:** Load and manage 2D textures (Diffuse, Specular, Normal maps), integrated with model loading.
 - [x] **Physically Based Rendering (PBR):** Implemented a metallic-roughness pipeline with GGX Distribution and accurate energy conservation.
-- [ ] **Image-Based Lighting (IBL):** Support irradiance maps, pre-filtered environments, and BRDF LUT to provide realistic ambient lighting.
-- [x] **Basic Shadows:** Directional-light shadow mapping with a 2048×2048 depth FBO, two-pass render (depth + scene), and 3×3 PCF for smooth edges. Applied to `LitCube` and `ModelInstance`.
-- [ ] **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.
+- [x] **Image-Based Lighting (IBL):** Full support for environment cubemaps, irradiance maps, and pre-filtered specular maps for realistic ambient illumination.
+- [x] **Shadow Mapping:** Directional-light shadow mapping with 3×3 PCF for smooth edges, integrated with all `Lit` and `PBR` materials.
+- [x] **Soft Shadows (PCSS):** Implemented Realistic Percentage-Closer Soft Shadows with contact-hardening penumbras and Poisson disk rotation for high-fidelity shadows.
+- [ ] **Cascaded Shadow Maps (CSM):** Support for large-scale outdoor shadows using depth slicing.
 
 ## 3. Post-Processing
 - [x] **HDR & Tone Mapping:** Implemented HDR framebuffers and exposure-based tone mapping.
@@ -35,7 +36,7 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 - [ ] **Raycasting:** Support geometry queries for gameplay interactions.
 
 ## 5. Animation System
-- [ ] **Skeletal Animation:** Support parsing and rendering animations with bone hierarchies and dual-quaternion skinning.
+- [x] **Skeletal Animation:** Support parsing and rendering animations with bone hierarchies and dual-quaternion skinning.
 - [ ] **Animation Graphs/State Machines:** Blend trees, 1D/2D blending, and transition states.
 - [ ] **Inverse Kinematics (IK):** Real-time procedural IK adjustments for feet placement and procedural interaction.
 
@@ -57,6 +58,5 @@ This document outlines a cumulative plan for building a modern, feature-rich gam
 
 ### Next Steps for TinyGameEngine:
 
-1. **Image-Based Lighting (IBL):** Integrate HDR environments to provide accurate ambient lighting for the newly implemented PBR pipeline.
-2. **ECS Transition:** Start moving toward an Entity Component System for better scaling as the scene grows.
-3. **Advanced Shadows:** Cascaded Shadow Maps (CSM); point-light shadow cubemaps.
+1. **ECS Transition:** Migrate the current scene hierarchy to an Entity Component System (ECS) for better performance and scalability.
+2. **Cascaded Shadow Maps (CSM):** Implement CSM to handle large orthographic frustums for directional lighting.
